@@ -1,7 +1,7 @@
 # Redirecting gallantbranding.co.ke to gallant-group.com (cPanel only)
 
 This sends every visitor of `gallantbranding.co.ke` and `www.gallantbranding.co.ke`
-to `https://www.gallant-group.com/`. It changes the **website only**.
+to `https://gallant-group.com/`. It changes the **website only**.
 Email on `@gallantbranding.co.ke` (including sales@) keeps working, because
 mail is routed by MX records, which this does not touch.
 
@@ -23,7 +23,7 @@ mail is routed by MX records, which this does not touch.
 ### Alternative without editing files
 
 cPanel → **Domains → Redirects**: Type *Temporary (302)*, domain
-*gallantbranding.co.ke*, path blank, redirect to `https://www.gallant-group.com/`,
+*gallantbranding.co.ke*, path blank, redirect to `https://gallant-group.com/`,
 choose **Redirect with or without www.** and tick **Wild Card Redirect**.
 This works but sends every old page to the home page.
 
