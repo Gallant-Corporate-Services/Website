@@ -2,7 +2,7 @@
 
 [![Check](https://github.com/Gallant-Corporate-Services/Website/actions/workflows/check.yml/badge.svg)](https://github.com/Gallant-Corporate-Services/Website/actions/workflows/check.yml)
 
-Static website for Gallant Corporate Services Ltd, served at https://www.gallant-group.com/.
+Static website for Gallant Corporate Services Ltd, served at https://gallant-group.com/.
 Plain HTML, one stylesheet and one small script: no framework, no build step at deploy time,
 and no third-party scripts or fonts.
 

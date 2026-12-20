@@ -14,8 +14,20 @@ import os
 from datetime import date
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SITE = "https://www.gallant-group.com"
+SITE = "https://gallant-group.com"
 UPDATED = "2026-12-20"
+_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
+def _ver(rel):
+    """Short content hash, so browsers fetch a file again only when it changes."""
+    import hashlib
+    with open(os.path.join(_ROOT, rel), "rb") as f:
+        return hashlib.sha256(f.read()).hexdigest()[:10]
+
+
+INLINE_JS = "document.documentElement.className+=' js';"
+CSS_V, JS_V = _ver("assets/css/site.css"), _ver("assets/js/site.js")
 EMAIL = "sales@gallantbranding.co.ke"
 PHONE_KE = "+254&nbsp;740&nbsp;00&nbsp;00&nbsp;10"
 PHONE_KE_TEL = "+254740000010"
@@ -214,8 +226,6 @@ def head(path, title, desc, ld, robots="index, follow, max-image-preview:large, 
 <meta name="description" content="{d}">
 <meta name="robots" content="{robots}">
 <link rel="canonical" href="{url}">
-<link rel="alternate" hreflang="en" href="{url}">
-<link rel="alternate" hreflang="x-default" href="{url}">
 <meta name="author" content="Gallant Corporate Services Ltd">
 <meta name="theme-color" content="#f4f1ea">
 <meta name="format-detection" content="telephone=no">
@@ -239,8 +249,8 @@ def head(path, title, desc, ld, robots="index, follow, max-image-preview:large, 
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
 <link rel="preload" href="/assets/fonts/archivo-var.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/css/site.css?v={UPDATED}">
-<script>document.documentElement.className+=' js';</script>
+<link rel="stylesheet" href="/assets/css/site.css?v={CSS_V}">
+<script>{INLINE_JS}</script>
 <script type="application/ld+json">{ld}</script>
 </head>
 '''
@@ -255,7 +265,7 @@ def header(active):
 <header class="site-header">
   <div class="container site-header__inner">
     <a class="brand" href="/">
-      <img src="/assets/brand-lion.png" alt="" width="80" height="87">
+      <img src="/assets/brand-lion.png" alt="Gallant lion mark" aria-hidden="true" width="80" height="87">
       <span class="brand__text"><span class="brand__name">Gallant</span><span class="brand__sub">Corporate Services</span></span>
     </a>
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Open menu"><span></span></button>
@@ -295,7 +305,7 @@ def footer():
     <div class="footer-main">
       <div>
         <a class="brand" href="/">
-          <img src="/assets/brand-lion-white.png" alt="" width="80" height="87" loading="lazy">
+          <img src="/assets/brand-lion-white.png" alt="Gallant lion mark" aria-hidden="true" width="80" height="87" loading="lazy">
           <span class="brand__text"><span class="brand__name">Gallant</span><span class="brand__sub">Corporate Services</span></span>
         </a>
         <p class="footer-tagline">A production house, built for events. A single accountable partner, from first concept to final report.</p>
@@ -354,7 +364,7 @@ def footer():
   <a href="tel:{PHONE_KE_TEL}">{icon("phone")} Call</a>
   <a href="/contact/">Request a proposal {ARROW}</a>
 </nav>
-<script src="/assets/js/site.js?v={UPDATED}" defer></script>
+<script src="/assets/js/site.js?v={JS_V}" defer></script>
 </body>
 </html>
 '''
@@ -383,30 +393,30 @@ def mark(word):
 
 def entity_cards():
     return f'''<div class="grid grid-3">
-  <a class="card card--edge-ink" href="/group/" data-reveal>
+  <article class="card card--link card--edge-ink" data-reveal>
     <span class="card__index">01 · Parent company</span>
-    <span class="card__logo"><img src="/assets/brand-lion.png" alt="" width="80" height="87" loading="lazy"></span>
-    <h3 class="h3">Gallant Corporate Services</h3>
+    <span class="card__logo" aria-hidden="true"><img src="/assets/brand-lion.png" alt="Gallant Corporate Services lion mark" width="80" height="87" loading="lazy"></span>
+    <h3 class="h3"><a class="card__link" href="/group/">Gallant Corporate Services</a></h3>
     <p class="card__kicker card__kicker--ink">Event production &amp; management</p>
     <p class="body">The production entity, coordinating planning, logistics and financial reporting from concept to closeout.</p>
     <span class="card__foot"><span>Explore the group {ARROW}</span></span>
-  </a>
-  <a class="card card--edge-accent" href="/divisions/#gbi" data-reveal style="--d:.08s">
+  </article>
+  <article class="card card--link card--edge-accent" data-reveal style="--d:.08s">
     <span class="card__index">02 · Division</span>
-    <span class="card__logo"><img src="/assets/gbi-lockup.png" alt="" width="196" height="79" loading="lazy" style="height:48px"></span>
-    <h3 class="h3">Gallant Branding International</h3>
+    <span class="card__logo" aria-hidden="true"><img src="/assets/gbi-lockup.png" alt="Gallant Branding International logo" width="196" height="79" loading="lazy" style="height:48px"></span>
+    <h3 class="h3"><a class="card__link" href="/divisions/#gbi">Gallant Branding International</a></h3>
     <p class="card__kicker">In-house manufacturing</p>
     <p class="body">Industrial apparel, large-format signage and corporate branding, produced in-house, on time and on budget.</p>
     <span class="card__foot"><span>See the division {ARROW}</span></span>
-  </a>
-  <a class="card card--edge-loop" href="/divisions/#gla" data-reveal style="--d:.16s">
+  </article>
+  <article class="card card--link card--edge-loop" data-reveal style="--d:.16s">
     <span class="card__index">03 · Division</span>
-    <span class="card__logo"><img src="/assets/gla-logo-clean.png" alt="" width="144" height="129" loading="lazy"></span>
-    <h3 class="h3">Gallant Loop Africa</h3>
+    <span class="card__logo" aria-hidden="true"><img src="/assets/gla-logo-clean.png" alt="Gallant Loop Africa logo" width="144" height="129" loading="lazy"></span>
+    <h3 class="h3"><a class="card__link" href="/divisions/#gla">Gallant Loop Africa</a></h3>
     <p class="card__kicker card__kicker--loop">Circular economy</p>
     <p class="body">Post-use event materials, upcycled into new delegate kits and corporate products, with reportable ESG outcomes.</p>
     <span class="card__foot"><span>Meet Loop Africa {ARROW}</span></span>
-  </a>
+  </article>
 </div>'''
 
 
@@ -420,7 +430,7 @@ def process_block(ink=False):
 def logo_marquee():
     def track(hidden):
         lis = "".join(
-            f'<li><a href="{u}" rel="noopener" target="_blank"{" tabindex=\"-1\"" if hidden else ""}><img src="/assets/logos/{f}" alt="{"" if hidden else n}" width="{w}" height="{h}" loading="lazy"></a></li>'
+            f'<li><img src="/assets/logos/{f}" alt="{n}" width="{w}" height="{h}" loading="lazy"></li>'
             for f, n, u, w, h in CLIENTS)
         return f'<ul class="marquee__track" role="list"{" aria-hidden=\"true\"" if hidden else ""}>{lis}</ul>'
     return f'<div class="marquee">{track(False)}{track(True)}</div>'
@@ -455,9 +465,9 @@ def build_home():
         f'<li class="board__row"><span class="board__time">{t}</span><span class="board__what">{w}<small>{s}</small></span>{tag(k, {"gcs": "GCS", "gbi": "GBI", "gla": "GLA"}[k])}</li>'
         for t, w, s, k in board_rows)
     svc = "".join(
-        f'<li><a href="/services/#{s[0]}"><span class="svc-list__num">{i + 1:02d}</span><span class="svc-list__name">{s[1]}'
+        f'<li><span class="svc-list__num">{i + 1:02d}</span><span class="svc-list__name"><a class="svc-list__link" href="/services/#{s[0]}">{s[1]}</a>'
         f'{"" if s[4] == "gcs" else f"<span class=\"svc-list__by svc-list__by--{s[4]}\">via {BY[s[4]].replace(chr(71)+"allant ", "")}</span>"}</span>'
-        f'<span class="svc-list__desc">{s[2]}</span><span class="svc-list__arrow">{ARROW}</span></a></li>'
+        f'<span class="svc-list__desc">{s[2]}</span><span class="svc-list__arrow" aria-hidden="true">{ARROW}</span></li>'
         for i, s in enumerate(SVC_H))
     reasons = [
         ("The one-roof advantage", "Event management, in-house manufacturing and sustainability combined, reducing supply-chain risk and giving you a single point of accountability."),
@@ -470,7 +480,7 @@ def build_home():
   <div class="banner" aria-hidden="true"><span class="banner__weave"></span><span class="banner__cloth"><span class="banner__folds"></span><span class="banner__sheen"></span></span><span class="banner__light"></span></div>
   <div class="container hero__inner">
     <h1 class="display" id="hero-title">We produce the {mark("events")} institutions are judged by.</h1>
-    <p class="lead hero__lead">Planned, manufactured and delivered under one roof, for government, development partners and blue-chip corporates across East Africa.</p>
+    <p class="lead hero__lead">Every event is judged on the day. We plan, manufacture and produce yours under one roof, for government, development partners and blue-chip corporates across East Africa.</p>
     <div class="btn-row">
       <a class="btn btn--primary" href="/contact/">Plan your event with us {ARROW}</a>
       <a class="btn btn--ghost" href="tel:{PHONE_KE_TEL}">{icon("phone")} Speak&nbsp;to&nbsp;a&nbsp;producer</a>
@@ -568,8 +578,8 @@ def build_home():
     {faq_block(FAQ)}
   </div>
 </section>'''
-    title = "Gallant Corporate Services | Event Production & Branding in Nairobi, Kenya"
-    desc = "Nairobi event production house. Gallant plans, manufactures and delivers conferences, government convenings and brand activations under one roof across Kenya, East Africa and South Sudan."
+    title = "Event Production & Branding in Nairobi | Gallant"
+    desc = "Gallant produces conferences, government events and brand activations in Nairobi, planned, built and delivered under one roof."
     page("/", title, desc, "home", main, extra_ld=[faq_ld(FAQ)])
 
 
@@ -614,27 +624,27 @@ def build_group():
     <div class="org">
       <div class="card card--edge-ink org__parent" data-reveal>
         <span class="pill">Parent company</span>
-        <span class="card__logo"><img src="/assets/brand-lion.png" alt="" width="80" height="87" loading="lazy"></span>
+        <span class="card__logo" aria-hidden="true"><img src="/assets/brand-lion.png" alt="Gallant Corporate Services lion mark" width="80" height="87" loading="lazy"></span>
         <h3 class="h3">Gallant Corporate Services</h3>
         <p class="card__kicker card__kicker--ink">Event production &amp; management</p>
         <p class="body" style="margin-inline:auto">The production entity. Coordinates planning, logistics and financial reporting across every mandate, concept to closeout.</p>
       </div>
       <div class="org__lines" aria-hidden="true"></div>
       <div class="org__children">
-        <a class="card card--edge-accent" href="/divisions/#gbi" data-reveal>
-          <span class="card__logo"><img src="/assets/gbi-lockup.png" alt="" width="196" height="79" loading="lazy" style="height:56px"></span>
-          <h3 class="h3">Gallant Branding International</h3>
+        <article class="card card--link card--edge-accent" data-reveal>
+          <span class="card__logo" aria-hidden="true"><img src="/assets/gbi-lockup.png" alt="Gallant Branding International logo" width="196" height="79" loading="lazy" style="height:56px"></span>
+          <h3 class="h3"><a class="card__link" href="/divisions/#gbi">Gallant Branding International</a></h3>
           <p class="card__kicker">Manufacturing arm</p>
           <p class="body">Industrial apparel, signage and corporate branding, manufactured in-house and backed by over a decade of production.</p>
           <span class="card__foot" style="width:100%"><span>See the division {ARROW}</span></span>
-        </a>
-        <a class="card card--edge-loop" href="/divisions/#gla" data-reveal style="--d:.08s">
-          <span class="card__logo"><img src="/assets/gla-lockup.png" alt="" width="88" height="102" loading="lazy" style="height:72px"></span>
-          <h3 class="h3">Gallant Loop Africa</h3>
+        </article>
+        <article class="card card--link card--edge-loop" data-reveal style="--d:.08s">
+          <span class="card__logo" aria-hidden="true"><img src="/assets/gla-lockup.png" alt="Gallant Loop Africa logo" width="88" height="102" loading="lazy" style="height:72px"></span>
+          <h3 class="h3"><a class="card__link" href="/divisions/#gla">Gallant Loop Africa</a></h3>
           <p class="card__kicker card__kicker--loop">Circular economy</p>
           <p class="body">Upcycles post-use branded materials into new event and corporate products, with reportable ESG outcomes.</p>
           <span class="card__foot" style="width:100%"><span>See the division {ARROW}</span></span>
-        </a>
+        </article>
       </div>
     </div>
   </div>
@@ -689,8 +699,8 @@ def build_group():
     <ul class="features" role="list" style="grid-template-columns:1fr">{feats}</ul>
   </div>
 </section>'''
-    page("/group/", "The Group | Gallant Corporate Services, Gallant Branding International & Gallant Loop Africa",
-         "How the Gallant group is structured: Gallant Corporate Services runs the event, Gallant Branding International manufactures in-house, and Gallant Loop Africa handles circular-economy upcycling.",
+    page("/group/", "The Gallant Group: Events, Branding & Upcycling",
+         "One group, three capabilities: Gallant Corporate Services runs the event, Gallant Branding International makes it, Gallant Loop Africa upcycles it.",
          "group", main, crumbs=[("The Group", "/group/")], page_type="AboutPage")
 
 
@@ -758,8 +768,8 @@ def build_services():
     {process_block(True)}
   </div>
 </section>'''
-    page("/services/", "Event Services | Gallant Corporate Services, Nairobi Kenya",
-         "Event strategy and production, MICE and conference management, brand activations, logistics, branded signage and apparel, sustainable events, vendor management and audit-ready reporting in Kenya and East Africa.",
+    page("/services/", "Event Services in Nairobi & East Africa | Gallant",
+         "Event strategy and production, conferences, brand activations, logistics, signage and apparel, sustainable events and audit-ready reporting in Kenya.",
          "services", main, crumbs=[("Services", "/services/")], page_type="CollectionPage", extra_ld=[svc_ld])
 
 
@@ -844,8 +854,8 @@ def build_divisions():
 </section>'''
     gbi = dict(ORG["subOrganization"][0]); gbi["parentOrganization"] = {"@id": SITE + "/#org"}
     gla = dict(ORG["subOrganization"][1]); gla["parentOrganization"] = {"@id": SITE + "/#org"}
-    page("/divisions/", "Divisions | Gallant Branding International (GBI) & Gallant Loop Africa (GLA)",
-         "Gallant Branding International manufactures apparel, large-format signage and corporate branding in-house. Gallant Loop Africa upcycles post-event materials into delegate kits with reportable ESG outcomes.",
+    page("/divisions/", "Divisions: Gallant Branding International & Loop Africa",
+         "GBI makes apparel, large-format signage and corporate branding in-house. Gallant Loop Africa upcycles event materials into kits with ESG data.",
          "divisions", main, crumbs=[("Divisions", "/divisions/")], extra_ld=[gbi, gla])
 
 
@@ -932,7 +942,7 @@ def build_contact():
   </div>
 </section>'''
     page("/contact/", "Contact Gallant Corporate Services | Nairobi & Juba",
-         "Request an event proposal from Gallant Corporate Services. Call +254 740 00 00 10, email sales@gallantbranding.co.ke, or visit our offices in Nairobi CBD, Industrial Area and Juba.",
+         "Request an event proposal from Gallant. Call +254 740 00 00 10, email sales@gallantbranding.co.ke, or visit us in Nairobi or Juba.",
          "contact", main, crumbs=[("Contact", "/contact/")], page_type="ContactPage")
 
 
@@ -1015,8 +1025,8 @@ def build_brand():
     </div>
   </div>
 </section>'''
-    page("/brand/", "Brand Guidelines | Gallant Corporate Services & Gallant Branding",
-         "Gallant brand guidelines: the lion mark, logo downloads, usage rules, colour palette and typography for Gallant Corporate Services, Gallant Branding International and Gallant Loop Africa.",
+    page("/brand/", "Brand Guidelines | Gallant Corporate Services",
+         "Gallant brand guidelines: the lion mark, logo downloads, usage rules, colour palette and typography for every company in the Gallant group.",
          "brand", main, crumbs=[("Brand guidelines", "/brand/")])
 
 
@@ -1044,7 +1054,7 @@ def legal_page(path, title, h1, desc, body):
 
 def build_legal():
     privacy = f'''
-<p>This policy explains how Gallant Corporate Services Ltd (“Gallant”, “we”, “us”) collects and uses personal data through this website, www.gallant-group.com, and when you contact us. We process personal data in line with the Kenya Data Protection Act, 2019 and its regulations.</p>
+<p>This policy explains how Gallant Corporate Services Ltd (“Gallant”, “we”, “us”) collects and uses personal data through this website, gallant-group.com, and when you contact us. We process personal data in line with the Kenya Data Protection Act, 2019 and its regulations.</p>
 <h2>Who we are</h2>
 <p>The data controller is Gallant Corporate Services Ltd, 519 Embassy House, Nairobi, Kenya. For any question about this policy or your data, email <a href="mailto:{EMAIL}">{EMAIL}</a> with the subject line “Data protection”.</p>
 <h2>What we collect</h2>
@@ -1082,7 +1092,7 @@ def build_legal():
 <h2>Changes to this policy</h2>
 <p>We may update this policy. The date at the top of the page shows when it last changed.</p>'''
     terms = f'''
-<p>These terms govern your use of www.gallant-group.com (the “website”), operated by Gallant Corporate Services Ltd, 519 Embassy House, Nairobi, Kenya. By using the website you accept these terms.</p>
+<p>These terms govern your use of gallant-group.com (the “website”), operated by Gallant Corporate Services Ltd, 519 Embassy House, Nairobi, Kenya. By using the website you accept these terms.</p>
 <h2>Information on the website</h2>
 <p>The website describes Gallant's services and divisions for general information. It is not an offer capable of acceptance. Scope, pricing and delivery for any event are set only in a written proposal or contract signed by both parties.</p>
 <h2>Intellectual property</h2>
@@ -1101,7 +1111,7 @@ def build_legal():
 <h2>Contact</h2>
 <p>Questions about these terms: <a href="mailto:{EMAIL}">{EMAIL}</a>.</p>'''
     cookies = f'''
-<p>This policy explains how www.gallant-group.com uses cookies and similar technologies.</p>
+<p>This policy explains how gallant-group.com uses cookies and similar technologies.</p>
 <h2>The short version</h2>
 <p>This website does not set any cookies. It does not use analytics, advertising or social-media tracking, so there is nothing to consent to and no cookie banner.</p>
 <h2>What we do use</h2>
@@ -1117,7 +1127,7 @@ def build_legal():
 <h2>Contact</h2>
 <p>Questions: <a href="mailto:{EMAIL}">{EMAIL}</a>.</p>'''
     legal_page("/privacy/", "Privacy Policy | Gallant Corporate Services", "Privacy policy",
-               "How Gallant Corporate Services Ltd collects, uses and protects personal data under the Kenya Data Protection Act, 2019, and how to exercise your rights.", privacy)
+               "How Gallant Corporate Services collects, uses and protects personal data under the Kenya Data Protection Act, 2019, and your rights.", privacy)
     legal_page("/terms/", "Terms of Use | Gallant Corporate Services", "Terms of use",
                "The terms that govern use of the Gallant Corporate Services website, including intellectual property, acceptable use and governing law.", terms)
     legal_page("/cookies/", "Cookie Policy | Gallant Corporate Services", "Cookie policy",
@@ -1161,6 +1171,22 @@ def build_sitemap():
     print("wrote sitemap.xml")
 
 
+def sync_csp():
+    """Keep the Content-Security-Policy in vercel.json allowing exactly the one inline script."""
+    import base64, hashlib, re
+    h = base64.b64encode(hashlib.sha256(INLINE_JS.encode()).digest()).decode()
+    path = os.path.join(ROOT, "vercel.json")
+    with open(path) as f:
+        cfg = json.load(f)
+    for rule in cfg["headers"]:
+        for hd in rule["headers"]:
+            if hd["key"] == "Content-Security-Policy":
+                hd["value"] = re.sub(r"'sha256-[^']+'", f"'sha256-{h}'", hd["value"])
+    with open(path, "w") as f:
+        f.write(json.dumps(cfg, indent=2) + "\n")
+    print("wrote vercel.json")
+
+
 if __name__ == "__main__":
     build_home(); build_group(); build_services(); build_divisions(); build_contact(); build_brand()
-    build_legal(); build_404(); build_print_redirect(); build_sitemap()
+    build_legal(); build_404(); build_print_redirect(); build_sitemap(); sync_csp()

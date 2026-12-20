@@ -13,26 +13,26 @@ Key facts:
 
 ## Pages
 
-- [Home](https://www.gallant-group.com/): overview, client list, numbers and frequently asked questions
-- [The Group](https://www.gallant-group.com/group/): company structure, which entity leads each capability, Kenya's MICE market
-- [Services](https://www.gallant-group.com/services/): the eight service lines and the five-stage engagement process
-- [Divisions](https://www.gallant-group.com/divisions/): Gallant Branding International and Gallant Loop Africa in detail
-- [Contact](https://www.gallant-group.com/contact/): enquiry form, phone, email and office addresses
+- [Home](https://gallant-group.com/): overview, client list, numbers and frequently asked questions
+- [The Group](https://gallant-group.com/group/): company structure, which entity leads each capability, Kenya's MICE market
+- [Services](https://gallant-group.com/services/): the eight service lines and the five-stage engagement process
+- [Divisions](https://gallant-group.com/divisions/): Gallant Branding International and Gallant Loop Africa in detail
+- [Contact](https://gallant-group.com/contact/): enquiry form, phone, email and office addresses
 
 ## Services
 
-- [Event strategy & production](https://www.gallant-group.com/services/#svc-1): concept, programme design, run of show, production management
-- [MICE & conference management](https://www.gallant-group.com/services/#svc-2): delegate registration, accreditation, protocol, exhibitions
-- [Brand activations & experiences](https://www.gallant-group.com/services/#svc-3): launches, roadshows, experiential campaigns
-- [Logistics & site operations](https://www.gallant-group.com/services/#svc-4): fleet, venues, multi-location and remote sites
-- [Branded apparel, signage & merchandise](https://www.gallant-group.com/services/#svc-5): manufactured in-house by Gallant Branding International
-- [Sustainable event solutions](https://www.gallant-group.com/services/#svc-6): upcycled kits and décor by Gallant Loop Africa
-- [Vendor & supplier management](https://www.gallant-group.com/services/#svc-7): sourcing, contracting, catering, AV, staging
-- [Financial reporting & compliance](https://www.gallant-group.com/services/#svc-8): budgets, reconciliation, audit-ready closeout
+- [Event strategy & production](https://gallant-group.com/services/#svc-1): concept, programme design, run of show, production management
+- [MICE & conference management](https://gallant-group.com/services/#svc-2): delegate registration, accreditation, protocol, exhibitions
+- [Brand activations & experiences](https://gallant-group.com/services/#svc-3): launches, roadshows, experiential campaigns
+- [Logistics & site operations](https://gallant-group.com/services/#svc-4): fleet, venues, multi-location and remote sites
+- [Branded apparel, signage & merchandise](https://gallant-group.com/services/#svc-5): manufactured in-house by Gallant Branding International
+- [Sustainable event solutions](https://gallant-group.com/services/#svc-6): upcycled kits and décor by Gallant Loop Africa
+- [Vendor & supplier management](https://gallant-group.com/services/#svc-7): sourcing, contracting, catering, AV, staging
+- [Financial reporting & compliance](https://gallant-group.com/services/#svc-8): budgets, reconciliation, audit-ready closeout
 
 ## Optional
 
-- [Brand guidelines](https://www.gallant-group.com/brand/): logos, colours and typography
-- [Privacy policy](https://www.gallant-group.com/privacy/)
-- [Terms of use](https://www.gallant-group.com/terms/)
-- [Cookie policy](https://www.gallant-group.com/cookies/)
+- [Brand guidelines](https://gallant-group.com/brand/): logos, colours and typography
+- [Privacy policy](https://gallant-group.com/privacy/)
+- [Terms of use](https://gallant-group.com/terms/)
+- [Cookie policy](https://gallant-group.com/cookies/)

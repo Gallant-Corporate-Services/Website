@@ -1,7 +1,7 @@
 # Security policy
 
 This repository holds the public website of Gallant Corporate Services Ltd
-(https://www.gallant-group.com/). It is a static site: there is no server-side code,
+(https://gallant-group.com/). It is a static site: there is no server-side code,
 database or user account system.
 
 ## Reporting a vulnerability
