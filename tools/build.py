@@ -82,6 +82,57 @@ SERVICES = [
      ["Budget build & tracking", "Payment & supplier reconciliation", "Procurement-aligned documentation", "Audit-ready closeout reports"], "gcs"),
 ]
 
+# --------------------------------------------------------------------------- images
+def pic(src, alt, w=None, h=None, box=None, lazy=True, style=""):
+    """<img> with a 1x file at its display size and a 2x file for sharp screens.
+
+    Give the display width (w) or height (h), or a box (max_w, max_h) to fit inside.
+    Sized copies live in /assets/img/ and are made once with Pillow; committed
+    copies mean the build itself does not need Pillow.
+    """
+    path = os.path.join(ROOT, src.lstrip("/"))
+    stem, ext = os.path.splitext(os.path.basename(src))
+    nw, nh = _natural(path)
+    if box:
+        scale = min(box[0] / nw, box[1] / nh)
+        dw, dh = nw * scale, nh * scale
+    elif w:
+        dw, dh = w, w * nh / nw
+    else:
+        dw, dh = h * nw / nh, h
+    dw, dh = round(dw), round(dh)
+
+    def variant(width, is_2x=False):
+        # The original is used as-is when it is already about this size
+        # (for the 2x file, anything up to 25% larger than needed).
+        if width >= nw * 0.9 or (is_2x and nw <= width * 1.25):
+            return src, nw
+        rel = f"/assets/img/{stem}-{width}w{ext}"
+        out = os.path.join(ROOT, rel.lstrip("/"))
+        if not os.path.exists(out):
+            from PIL import Image
+            os.makedirs(os.path.dirname(out), exist_ok=True)
+            im = Image.open(path)
+            im = im.convert("RGBA").resize((width, round(width * nh / nw)), Image.LANCZOS)
+            im.quantize(colors=256, method=Image.Quantize.FASTOCTREE).save(out, optimize=True)
+        return rel, width
+
+    one, one_w = variant(dw)
+    two, two_w = variant(dw * 2, is_2x=True)
+    srcset = f' srcset="{one} 1x, {two} 2x"' if two != one else ""
+    st = f' style="{style}"' if style else ""
+    return (f'<img src="{one}"{srcset} alt="{alt}" width="{dw}" height="{dh}"'
+            f'{" loading=" + chr(34) + "lazy" + chr(34) if lazy else ""}{st}>')
+
+
+def _natural(path):
+    """PNG width and height from the file header (no Pillow needed)."""
+    import struct
+    with open(path, "rb") as f:
+        head = f.read(24)
+    return struct.unpack(">II", head[16:24])
+
+
 def amp(t):
     return t.replace("&", "&amp;")
 
@@ -265,7 +316,7 @@ def header(active):
 <header class="site-header">
   <div class="container site-header__inner">
     <a class="brand" href="/">
-      <img src="/assets/brand-lion.png" alt="Gallant lion mark" aria-hidden="true" width="80" height="87">
+      {pic("/assets/brand-lion.png", "Gallant lion mark", w=34, lazy=False).replace("<img ", "<img aria-hidden=" + chr(34) + "true" + chr(34) + " ")}
       <span class="brand__text"><span class="brand__name">Gallant</span><span class="brand__sub">Corporate Services</span></span>
     </a>
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Open menu"><span></span></button>
@@ -305,7 +356,7 @@ def footer():
     <div class="footer-main">
       <div>
         <a class="brand" href="/">
-          <img src="/assets/brand-lion-white.png" alt="Gallant lion mark" aria-hidden="true" width="80" height="87" loading="lazy">
+          {pic("/assets/brand-lion-white.png", "Gallant lion mark", w=34).replace("<img ", "<img aria-hidden=" + chr(34) + "true" + chr(34) + " ")}
           <span class="brand__text"><span class="brand__name">Gallant</span><span class="brand__sub">Corporate Services</span></span>
         </a>
         <p class="footer-tagline">A production house, built for events. A single accountable partner, from first concept to final report.</p>
@@ -395,7 +446,7 @@ def entity_cards():
     return f'''<div class="grid grid-3">
   <article class="card card--link card--edge-ink" data-reveal>
     <span class="card__index">01 · Parent company</span>
-    <span class="card__logo" aria-hidden="true"><img src="/assets/brand-lion.png" alt="Gallant Corporate Services lion mark" width="80" height="87" loading="lazy"></span>
+    <span class="card__logo" aria-hidden="true">{pic("/assets/brand-lion.png", "Gallant Corporate Services lion mark", h=52)}</span>
     <h3 class="h3"><a class="card__link" href="/group/">Gallant Corporate Services</a></h3>
     <p class="card__kicker card__kicker--ink">Event production &amp; management</p>
     <p class="body">The production entity, coordinating planning, logistics and financial reporting from concept to closeout.</p>
@@ -403,7 +454,7 @@ def entity_cards():
   </article>
   <article class="card card--link card--edge-accent" data-reveal style="--d:.08s">
     <span class="card__index">02 · Division</span>
-    <span class="card__logo" aria-hidden="true"><img src="/assets/gbi-lockup.png" alt="Gallant Branding International logo" width="196" height="79" loading="lazy" style="height:48px"></span>
+    <span class="card__logo" aria-hidden="true">{pic("/assets/gbi-lockup.png", "Gallant Branding International logo", h=48, style="height:48px")}</span>
     <h3 class="h3"><a class="card__link" href="/divisions/#gbi">Gallant Branding International</a></h3>
     <p class="card__kicker">In-house manufacturing</p>
     <p class="body">Industrial apparel, large-format signage and corporate branding, produced in-house, on time and on budget.</p>
@@ -411,7 +462,7 @@ def entity_cards():
   </article>
   <article class="card card--link card--edge-loop" data-reveal style="--d:.16s">
     <span class="card__index">03 · Division</span>
-    <span class="card__logo" aria-hidden="true"><img src="/assets/gla-logo-clean.png" alt="Gallant Loop Africa logo" width="144" height="129" loading="lazy"></span>
+    <span class="card__logo" aria-hidden="true">{pic("/assets/gla-logo-clean.png", "Gallant Loop Africa logo", h=52)}</span>
     <h3 class="h3"><a class="card__link" href="/divisions/#gla">Gallant Loop Africa</a></h3>
     <p class="card__kicker card__kicker--loop">Circular economy</p>
     <p class="body">Post-use event materials, upcycled into new delegate kits and corporate products, with reportable ESG outcomes.</p>
@@ -430,7 +481,7 @@ def process_block(ink=False):
 def logo_marquee():
     def track(hidden):
         lis = "".join(
-            f'<li><img src="/assets/logos/{f}" alt="{n}" width="{w}" height="{h}" loading="lazy"></li>'
+            f'<li>{pic("/assets/logos/" + f, n, box=(160, 44))}</li>'
             for f, n, u, w, h in CLIENTS)
         return f'<ul class="marquee__track" role="list"{" aria-hidden=\"true\"" if hidden else ""}>{lis}</ul>'
     return f'<div class="marquee">{track(False)}{track(True)}</div>'
@@ -624,7 +675,7 @@ def build_group():
     <div class="org">
       <div class="card card--edge-ink org__parent" data-reveal>
         <span class="pill">Parent company</span>
-        <span class="card__logo" aria-hidden="true"><img src="/assets/brand-lion.png" alt="Gallant Corporate Services lion mark" width="80" height="87" loading="lazy"></span>
+        <span class="card__logo" aria-hidden="true">{pic("/assets/brand-lion.png", "Gallant Corporate Services lion mark", h=52)}</span>
         <h3 class="h3">Gallant Corporate Services</h3>
         <p class="card__kicker card__kicker--ink">Event production &amp; management</p>
         <p class="body" style="margin-inline:auto">The production entity. Coordinates planning, logistics and financial reporting across every mandate, concept to closeout.</p>
@@ -632,14 +683,14 @@ def build_group():
       <div class="org__lines" aria-hidden="true"></div>
       <div class="org__children">
         <article class="card card--link card--edge-accent" data-reveal>
-          <span class="card__logo" aria-hidden="true"><img src="/assets/gbi-lockup.png" alt="Gallant Branding International logo" width="196" height="79" loading="lazy" style="height:56px"></span>
+          <span class="card__logo" aria-hidden="true">{pic("/assets/gbi-lockup.png", "Gallant Branding International logo", h=56, style="height:56px")}</span>
           <h3 class="h3"><a class="card__link" href="/divisions/#gbi">Gallant Branding International</a></h3>
           <p class="card__kicker">Manufacturing arm</p>
           <p class="body">Industrial apparel, signage and corporate branding, manufactured in-house and backed by over a decade of production.</p>
           <span class="card__foot" style="width:100%"><span>See the division {ARROW}</span></span>
         </article>
         <article class="card card--link card--edge-loop" data-reveal style="--d:.08s">
-          <span class="card__logo" aria-hidden="true"><img src="/assets/gla-lockup.png" alt="Gallant Loop Africa logo" width="88" height="102" loading="lazy" style="height:72px"></span>
+          <span class="card__logo" aria-hidden="true">{pic("/assets/gla-lockup.png", "Gallant Loop Africa logo", h=72, style="height:72px")}</span>
           <h3 class="h3"><a class="card__link" href="/divisions/#gla">Gallant Loop Africa</a></h3>
           <p class="card__kicker card__kicker--loop">Circular economy</p>
           <p class="body">Upcycles post-use branded materials into new event and corporate products, with reportable ESG outcomes.</p>
@@ -805,7 +856,7 @@ def build_divisions():
   <div class="container">
     <div class="division__head">
       <div><p class="eyebrow">In-house manufacturing</p><h2 class="h1" id="gbi-title" style="font-size:clamp(36px,5vw,72px)">Gallant Branding International</h2></div>
-      <img src="/assets/gbi-lockup.png" alt="Gallant Branding International logo" width="196" height="79" loading="lazy">
+      {pic("/assets/gbi-lockup.png", "Gallant Branding International logo", h=72)}
     </div>
     <div class="split split--even">
       <div class="panel" data-reveal>
@@ -833,7 +884,7 @@ def build_divisions():
   <div class="container">
     <div class="division__head">
       <div><p class="eyebrow eyebrow--loop">Circular economy</p><h2 class="h1" id="gla-title" style="font-size:clamp(36px,5vw,72px)">Gallant Loop Africa</h2></div>
-      <img src="/assets/gla-lockup.png" alt="Gallant Loop Africa, Engineering Circular Futures" width="88" height="102" loading="lazy">
+      {pic("/assets/gla-lockup.png", "Gallant Loop Africa, Engineering Circular Futures", h=72)}
     </div>
     <div class="split split--even">
       <div>
@@ -971,9 +1022,9 @@ def build_brand():
         <div class="mark-tile__meta"><span>Primary, on paper</span><a href="/assets/brand-lion.png" download>Download PNG {dl}</a></div></div>
       <div class="mark-tile mark-tile--ink"><div class="mark-tile__art"><img src="/assets/brand-lion-white.png" alt="Gallant lion mark, white on ink" width="80" height="87" loading="lazy"><span class="mark-tile__word">Gallant</span></div>
         <div class="mark-tile__meta"><span>Reversed, white on ink</span><a href="/assets/brand-lion-white.png" download>Download PNG {dl}</a></div></div>
-      <div class="mark-tile"><div class="mark-tile__art"><img src="/assets/brand-logo.png" alt="Full Gallant Branding International lockup" width="208" height="208" loading="lazy"></div>
+      <div class="mark-tile"><div class="mark-tile__art">{pic("/assets/brand-logo.png", "Full Gallant Branding International lockup", w=120)}</div>
         <div class="mark-tile__meta"><span>Lockup, Branding International</span><a href="/assets/brand-logo.png" download>Download PNG {dl}</a></div></div>
-      <div class="mark-tile"><div class="mark-tile__art"><img src="/assets/gla-logo-clean.png" alt="Gallant Loop Africa logo" width="144" height="129" loading="lazy"></div>
+      <div class="mark-tile"><div class="mark-tile__art">{pic("/assets/gla-logo-clean.png", "Gallant Loop Africa logo", w=134)}</div>
         <div class="mark-tile__meta"><span>Gallant Loop Africa</span><a href="/assets/gla-logo-clean.png" download>Download PNG {dl}</a></div></div>
     </div>
   </div>
