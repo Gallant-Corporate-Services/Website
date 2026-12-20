@@ -1,37 +1,47 @@
-# Gallant Corporate Services Website
+# Gallant Corporate Services website
 
-Static website for Gallant Corporate Services.
+Static website for Gallant Corporate Services Ltd, served at https://www.gallant-group.com/.
+Plain HTML, one stylesheet and one small script: no framework, no build step at deploy time,
+and no third-party scripts or fonts.
 
-The site is served with clean URLs (no `.html` anywhere in a link): each page lives in its own folder as `index.html`, so it's reachable at a plain path like `/group/`.
+## Structure
 
-## Project structure
+| Path | What it is |
+| --- | --- |
+| `index.html` | Home |
+| `group/`, `services/`, `divisions/`, `contact/`, `brand/` | Main pages (each folder has an `index.html`, so URLs are clean) |
+| `privacy/`, `terms/`, `cookies/` | Legal pages |
+| `404.html` | Not-found page (GitHub Pages serves it automatically) |
+| `assets/css/site.css` | All styles |
+| `assets/js/site.js` | Menu, scroll reveals, enquiry form, swatch copy |
+| `assets/fonts/` | Archivo variable font, self-hosted (SIL Open Font License) |
+| `tools/build.py` | Generates every page from one shared header, footer and head |
+| `deploy/gallantbranding.co.ke/` | How to redirect the old domain from cPanel |
+| `sitemap.xml`, `robots.txt`, `llms.txt` | Search engines and AI answer engines |
 
-- `index.html` (root) is the home page.
-- `group/index.html` explains the company structure.
-- `services/index.html` lists the service lines and process.
-- `divisions/index.html` covers Gallant Branding International and Gallant Loop Africa.
-- `contact/index.html` contains the enquiry form and office details.
-- `brand/index.html` holds the brand guide and asset references.
-- `brand/print/index.html` is an unlinked print-formatted copy of the brand guide.
-- `SiteNav.dc.html` and `SiteFooter.dc.html` are shared layout components, fetched at runtime from the site root regardless of which folder the current page is in.
-- `support.js` provides the runtime used by every page; `image-slot.js` supports the photo-slot placeholders on the Services/Divisions pages.
-- `assets/` contains logos, images, and supporting files. All pages reference assets and scripts with root-absolute paths (e.g. `/assets/...`, `/support.js`) so they resolve correctly no matter how deep the page's folder is.
+## Editing
 
-## How it works
+Page copy, services, offices, clients and FAQs all live in `tools/build.py`. Edit there, then run:
 
-Each page loads `support.js`, then uses `dc-import` to pull in the shared navigation and footer from `/SiteNav.dc.html` and `/SiteFooter.dc.html`. The pages share the same visual system, navigation state, and footer links so the site feels like one connected project.
+```bash
+python3 tools/build.py
+```
 
-## Local use
+and commit the regenerated HTML. Do not hand-edit the generated `index.html` files:
+the next build overwrites them.
 
-Serve this folder with any static server (e.g. `python3 -m http.server`) and open `/` — opening `index.html` directly via `file://` will break the root-absolute asset paths.
+## Enquiry form
 
-## GitHub Pages note
+The contact form posts to FormSubmit (formsubmit.co), which emails each enquiry to
+sales@gallantbranding.co.ke. **The first enquiry triggers a one-time activation email to that
+inbox: click the link in it, or later enquiries are held.** If the service is unreachable, the
+form falls back to opening the visitor's email app with the enquiry filled in.
+To use another inbox or service, change `EMAIL` / `FORM_ENDPOINT` at the top of `tools/build.py`.
 
-The repository includes a `.nojekyll` file so GitHub Pages serves files that start with an underscore, including the generated asset sheet under `assets/logos/`.
+## Local preview
 
-## Before pushing
+```bash
+python3 -m http.server 8080
+```
 
-1. Review the changed files.
-2. Stage only the site files and root configuration files.
-3. Commit the changes.
-4. Push to `origin` on the current branch.
+then open http://localhost:8080/ (opening files directly with `file://` breaks the root-absolute paths).
