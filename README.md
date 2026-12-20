@@ -1,5 +1,7 @@
 # Gallant Corporate Services website
 
+[![Check](https://github.com/Gallant-Corporate-Services/Website/actions/workflows/check.yml/badge.svg)](https://github.com/Gallant-Corporate-Services/Website/actions/workflows/check.yml)
+
 Static website for Gallant Corporate Services Ltd, served at https://www.gallant-group.com/.
 Plain HTML, one stylesheet and one small script: no framework, no build step at deploy time,
 and no third-party scripts or fonts.
@@ -45,3 +47,13 @@ python3 -m http.server 8080
 ```
 
 then open http://localhost:8080/ (opening files directly with `file://` breaks the root-absolute paths).
+
+## Security
+
+To report a security issue, see [SECURITY.md](SECURITY.md). Please do not open a public issue.
+
+## License
+
+© Gallant Corporate Services Ltd. All rights reserved. The site's content, logos and brand assets
+may not be reused without permission. The Archivo font is used under the SIL Open Font License
+(`assets/fonts/OFL.txt`).
