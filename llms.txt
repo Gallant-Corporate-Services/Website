@@ -1,36 +1,38 @@
 # Gallant Corporate Services Ltd
 
-> A Nairobi-based event production house. Gallant plans, designs, manufactures and delivers major events end to end — under one roof — for government, development partners and blue-chip corporates across Kenya, East Africa and South Sudan. Positioning: "A production house, built for events." Core promise: "A single accountable partner, from first concept to final report."
+> A Nairobi-based event production house. Gallant plans, designs, manufactures and delivers major events end to end, under one roof, for government, development partners and blue-chip corporates across Kenya, East Africa and South Sudan. Positioning: "A production house, built for events." Core promise: "A single accountable partner, from first concept to final report."
 
-## Company
-- Legal name: Gallant Corporate Services Ltd
-- Also known as: Gallant, Gallant Branding, Gallant Branding International (GBI), Gallant Loop Africa (GLA)
-- Headquarters: Nairobi, Kenya
-- Offices: 519 Embassy House (Nairobi CBD); 56 Nanyuki Road (Nairobi Industrial Area); Hamza Inn, Juba Town (Juba, South Sudan)
-- Serves: Kenya, East Africa, South Sudan
-- Contact: sales@gallantbranding.co.ke · +254 740 00 00 10 · +211 920 152 154
+Key facts:
 
-## Divisions
-- Gallant Branding International (GBI): in-house manufacturing arm — industrial apparel, large-format signage and corporate branding, backed by over a decade of production.
-- Gallant Loop Africa (GLA): circular-economy division — upcycles post-use event materials (banners, lanyards, stage fabrics, signage) into new delegate kits and corporate products, with reportable ESG outcomes.
-
-## Services
-- Event strategy & production
-- MICE & conference management
-- Brand activations & experiences
-- Logistics & site operations
-- Branded apparel, signage & merchandise (via GBI)
-- Sustainable event solutions (via GLA)
-- Vendor & supplier management
-- Financial reporting & compliance
-
-## Clients
-Public and private institutions including the Executive Office of the President, Tourism Fund, Magical Kenya, Communications Authority of Kenya, KIPPRA, TVETA, KCB, Absa, Ecobank, Sidian Bank, Geminia Life Insurance, CapitalPay, KETEPA, World Vision, Action Against Hunger and IAVI.
+- Legal name: Gallant Corporate Services Ltd. Also known as Gallant, Gallant Branding, Gallant Group.
+- Divisions: Gallant Branding International (GBI), the in-house manufacturing arm for industrial apparel, large-format signage and corporate branding, with over a decade of production; Gallant Loop Africa (GLA), the circular-economy division that upcycles post-use event materials (banners, lanyards, stage fabrics, signage) into delegate kits and corporate products with reportable ESG outcomes.
+- Offices: 519 Embassy House, Nairobi CBD (head office); 56 Nanyuki Road, Industrial Area, Nairobi (production floor); Hamza Inn, Juba Town, South Sudan (regional office).
+- Contact: sales@gallantbranding.co.ke, +254 740 00 00 10 (Kenya), +211 920 152 154 (South Sudan). Enquiries are usually answered within two working days.
+- Clients include the Executive Office of the President, Tourism Fund, Magical Kenya, Communications Authority of Kenya, KIPPRA, TVETA, KCB, Absa, Ecobank, Sidian Bank, Geminia Life Insurance, CapitalPay, KETEPA, World Vision, Action Against Hunger and IAVI.
+- Structured for public procurement, with audit-ready closeout documentation on every project.
 
 ## Pages
-- Home: https://www.gallant-group.com/
-- The Group: https://www.gallant-group.com/group/
-- Services: https://www.gallant-group.com/services/
-- Divisions: https://www.gallant-group.com/divisions/
-- Contact: https://www.gallant-group.com/contact/
-- Brand guidelines: https://www.gallant-group.com/brand/
+
+- [Home](https://www.gallant-group.com/): overview, client list, numbers and frequently asked questions
+- [The Group](https://www.gallant-group.com/group/): company structure, which entity leads each capability, Kenya's MICE market
+- [Services](https://www.gallant-group.com/services/): the eight service lines and the five-stage engagement process
+- [Divisions](https://www.gallant-group.com/divisions/): Gallant Branding International and Gallant Loop Africa in detail
+- [Contact](https://www.gallant-group.com/contact/): enquiry form, phone, email and office addresses
+
+## Services
+
+- [Event strategy & production](https://www.gallant-group.com/services/#svc-1): concept, programme design, run of show, production management
+- [MICE & conference management](https://www.gallant-group.com/services/#svc-2): delegate registration, accreditation, protocol, exhibitions
+- [Brand activations & experiences](https://www.gallant-group.com/services/#svc-3): launches, roadshows, experiential campaigns
+- [Logistics & site operations](https://www.gallant-group.com/services/#svc-4): fleet, venues, multi-location and remote sites
+- [Branded apparel, signage & merchandise](https://www.gallant-group.com/services/#svc-5): manufactured in-house by Gallant Branding International
+- [Sustainable event solutions](https://www.gallant-group.com/services/#svc-6): upcycled kits and décor by Gallant Loop Africa
+- [Vendor & supplier management](https://www.gallant-group.com/services/#svc-7): sourcing, contracting, catering, AV, staging
+- [Financial reporting & compliance](https://www.gallant-group.com/services/#svc-8): budgets, reconciliation, audit-ready closeout
+
+## Optional
+
+- [Brand guidelines](https://www.gallant-group.com/brand/): logos, colours and typography
+- [Privacy policy](https://www.gallant-group.com/privacy/)
+- [Terms of use](https://www.gallant-group.com/terms/)
+- [Cookie policy](https://www.gallant-group.com/cookies/)

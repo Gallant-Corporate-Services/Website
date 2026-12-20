@@ -1,0 +1,21 @@
+# Redirect gallantbranding.co.ke (and www.) to www.gallant-group.com
+# Upload to public_html/ on the gallantbranding.co.ke cPanel account and rename to ".htaccess".
+# Email (sales@gallantbranding.co.ke) is NOT affected: this only changes the website.
+
+RewriteEngine On
+
+# Let cPanel AutoSSL renew the certificate, otherwise https:// on the old domain breaks.
+RewriteRule ^\.well-known/ - [L]
+
+# Old pages that have a clear new home
+RewriteRule ^(contact|contact-us)(/.*)?$          https://www.gallant-group.com/contact/   [R=302,L,NC]
+RewriteRule ^(about|about-us|who-we-are)(/.*)?$  https://www.gallant-group.com/group/     [R=302,L,NC]
+RewriteRule ^(services|what-we-do)(/.*)?$        https://www.gallant-group.com/services/  [R=302,L,NC]
+RewriteRule ^(branding|signage|apparel)(/.*)?$   https://www.gallant-group.com/divisions/#gbi [R=302,L,NC,NE]
+
+# Everything else goes to the home page
+RewriteRule ^ https://www.gallant-group.com/ [R=302,L]
+
+# 302 (temporary) is deliberate while gallantbranding.co.ke is dormant: browsers do not
+# cache it forever, so the domain can be brought back later. If the move becomes
+# permanent, change every R=302 above to R=301 so search engines pass ranking across.
