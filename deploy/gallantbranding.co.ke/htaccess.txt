@@ -5,7 +5,10 @@
 RewriteEngine On
 
 # Let cPanel AutoSSL renew the certificate, otherwise https:// on the old domain breaks.
-RewriteRule ^\.well-known/ - [L]
+# THE_REQUEST is the original request line, so this also covers the server's own error pages
+# (a plain ^\.well-known/ rule let a missing file's error page get redirected).
+RewriteCond %{THE_REQUEST} \s/+\.well-known/ [NC]
+RewriteRule ^ - [L]
 
 # Old pages that have a clear new home
 RewriteRule ^(contact|contact-us)(/.*)?$          https://gallant-group.com/contact/   [R=302,L,NC]
