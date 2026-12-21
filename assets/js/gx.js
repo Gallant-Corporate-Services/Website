@@ -246,11 +246,16 @@
       layout();
       if (instant) { void root.offsetWidth; root.classList.remove('is-instant'); }
     }
+    var lastNext = 0;
     function next(dir, instant) {
       var top = cards[order[0]];
       top.classList.remove('is-flipped', 'is-tilt');
       if (dir > 0) order.push(order.shift()); else order.unshift(order.pop());
-      if (reduce || instant) { settle(true); return; }
+      var now = Date.now(), rushed = now - lastNext < 400; lastNext = now;
+      if (reduce || instant || rushed) { // clicking faster than the animation: just change the card
+        cards.forEach(function (c) { clearTimeout(c._fly); c.classList.remove('is-flying'); });
+        settle(true); return;
+      }
       top.classList.add('is-flying');
       top.style.transform = 'perspective(1200px) translate(' + (dir * 70) + '%, -4%) rotateY(' + (dir * 40) + 'deg) rotateZ(' + (dir * 10) + 'deg)';
       layout();
