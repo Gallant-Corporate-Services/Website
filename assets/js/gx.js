@@ -116,7 +116,7 @@
     gl.uniform3fv(U.uCol, col);
     gl.uniform1f(U.uInk, host.hasAttribute('data-cloth-ink') ? 1 : 0);
     gl.uniform1f(U.uHasImg, 0); gl.uniform2f(U.uImgSz, 1, 1);
-    var imgSrc = host.getAttribute('data-cloth-img');
+    var imgSrc = ((window.innerWidth <= 860 && host.getAttribute('data-cloth-img-sm')) || host.getAttribute('data-cloth-img'));
     if (imgSrc) {
       var im = new Image(); im.decoding = 'async';
       im.onload = function () {
@@ -291,7 +291,7 @@
       if (!dragging || e.pointerId !== pid) return; dragging = false;
       el.classList.remove('is-drag');
       var flick = Math.abs(dx) > 24 && Math.abs(dx) / Math.max(1, e.timeStamp - t0) > .2; // a quick flick is enough
-      if (moved && e.type !== 'pointercancel' && (flick || Math.abs(dx) > Math.min(110, stack.offsetWidth * .28))) next(dx > 0 ? 1 : -1);
+      if (moved && e.type !== 'pointercancel' && (flick || Math.abs(dx) > Math.min(64, stack.offsetWidth * .2))) next(dx > 0 ? 1 : -1);
       else layout();
       setTimeout(function () { moved = false; }, 30);
     }

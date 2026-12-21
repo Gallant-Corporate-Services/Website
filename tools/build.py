@@ -809,7 +809,7 @@ def build_home():
     ]
     feats = "".join(f'<li><div><h3 class="h4">{t}</h3><p>{d}</p></div></li>' for i, (t, d) in enumerate(reasons))
     hero_img = next((f"/assets/img/hero{e}" for e in (".jpg", ".webp") if os.path.exists(os.path.join(ROOT, f"assets/img/hero{e}"))), "")
-    hero_attr = f' data-cloth-img="{hero_img}"' if hero_img else ""
+    hero_attr = f' data-cloth-img="{hero_img}" data-cloth-img-sm="/assets/img/hero-sm.webp"' if hero_img else ""
     main = f'''<section class="gx-hero{" gx-hero--img" if hero_img else ""}" aria-labelledby="hero-title">
   <div class="gx-cloth gx-hero__banner" data-cloth="#f9f8f5"{hero_attr}>
     {grommets()}
@@ -840,17 +840,14 @@ def build_home():
 
 <section class="section gx-stats-sec" aria-labelledby="reach-title">
   <div class="container">
-    <div class="section-head">
-      <div>
-        <h2 class="h2" id="reach-title">Two countries, and a production floor of our own</h2>
-      </div>
+    <div class="gx-nums-head">
+      <h2 class="h2" id="reach-title">Two countries, and a production floor of our own</h2>
       <p class="lead">A decade of production experience, working for institutions that cannot afford a bad day.</p>
     </div>
-    <dl class="stats">
-      <div class="stat"><dt class="visually-hidden">Years</dt><dd style="margin:0"><p class="stat__num">10+</p><p class="stat__label">Years</p><p class="stat__desc">Combined production experience</p></dd></div>
-      <div class="stat"><dt class="visually-hidden">Divisions</dt><dd style="margin:0"><p class="stat__num">2</p><p class="stat__label">Divisions</p><p class="stat__desc">Manufacturing &amp; circular economy</p></dd></div>
-      <div class="stat"><dt class="visually-hidden">Institutions</dt><dd style="margin:0"><p class="stat__num">50+</p><p class="stat__label">Institutions</p><p class="stat__desc">Public &amp; private clients served</p></dd></div>
-      <div class="stat"><dt class="visually-hidden">Countries</dt><dd style="margin:0"><p class="stat__num">2</p><p class="stat__label">Countries</p><p class="stat__desc">Offices in Kenya &amp; South Sudan</p></dd></div>
+    <dl class="gx-nums">
+      <div class="gx-num"><dt>Years</dt><dd><span class="gx-num__n" data-count>10+</span><span class="gx-num__d">Combined production experience</span></dd></div>
+      <div class="gx-num"><dt>Institutions</dt><dd><span class="gx-num__n" data-count>50+</span><span class="gx-num__d">Public and private clients served</span></dd></div>
+      <div class="gx-num"><dt>Countries</dt><dd><span class="gx-num__n" data-count>2</span><span class="gx-num__d">Offices in Kenya and South Sudan</span></dd></div>
     </dl>
   </div>
 </section>
@@ -995,11 +992,11 @@ def build_group():
       </div>
       <p class="lead">Kenya is one of Africa's leading destinations for meetings, incentives, conferences and exhibitions. Gallant is positioned to deliver the production these high-profile convenings demand.</p>
     </div>
-    <dl class="stats">
-      <div class="stat"><dt class="visually-hidden">MICE share of tourism arrivals</dt><dd style="margin:0"><p class="stat__num">27%</p><p class="stat__desc">Of Kenya's 2024 tourism arrivals were MICE-related</p></dd></div>
-      <div class="stat"><dt class="visually-hidden">International conference delegates</dt><dd style="margin:0"><p class="stat__num">37,405</p><p class="stat__desc">International conference delegates hosted, 2024</p></dd></div>
-      <div class="stat"><dt class="visually-hidden">Local conference delegates</dt><dd style="margin:0"><p class="stat__num">699K</p><p class="stat__desc">Local conference delegates hosted, 2024</p></dd></div>
-      <div class="stat"><dt class="visually-hidden">Travel and tourism contribution to GDP</dt><dd style="margin:0"><p class="stat__num">KSh&nbsp;1.2T</p><p class="stat__desc">Travel &amp; tourism contribution to GDP, 2024</p></dd></div>
+    <dl class="gx-nums gx-nums--4">
+      <div class="gx-num"><dt>MICE arrivals</dt><dd><span class="gx-num__n" data-count>27%</span><span class="gx-num__d">Share of Kenya's 2024 tourism arrivals</span></dd></div>
+      <div class="gx-num"><dt>International delegates</dt><dd><span class="gx-num__n" data-count>37,405</span><span class="gx-num__d">Hosted at conferences in 2024</span></dd></div>
+      <div class="gx-num"><dt>Local delegates</dt><dd><span class="gx-num__n" data-count>699K</span><span class="gx-num__d">Hosted at conferences in 2024</span></dd></div>
+      <div class="gx-num"><dt>Contribution to GDP</dt><dd><span class="gx-num__n" data-count>KSh&nbsp;1.2T</span><span class="gx-num__d">Travel and tourism, 2024</span></dd></div>
     </dl>
     <div class="note-box"><p>Policy across the region is shifting toward green certification and sustainable events, directly aligned with Gallant Loop Africa.</p></div>
     <p class="source">Source: Tourism Research Institute (Kenya) &amp; WTTC, 2024.</p>
@@ -1211,7 +1208,7 @@ def build_contact():
           <div class="field"><label for="f-org">Organisation</label><input id="f-org" name="organisation" type="text" autocomplete="organization" placeholder="Institution or company"></div>
           <div class="field"><label for="f-email">Work email *</label><input id="f-email" name="email" type="email" autocomplete="email" required aria-describedby="f-email-err" placeholder="you@organisation.co.ke"><span class="field__error" id="f-email-err"></span></div>
           <div class="field"><label for="f-phone">Phone <span class="opt">(optional)</span></label><input id="f-phone" name="phone" type="tel" autocomplete="tel" placeholder="+254 7xx xxx xxx"></div>
-          <div class="field"><label for="f-date">Event date <span class="opt">(if known)</span></label><input id="f-date" name="date" type="date"></div>
+          <div class="field"><label for="f-date">Event date <span class="opt">(if known)</span></label><input id="f-date" name="date" type="date" aria-describedby="f-date-err"><span class="field__error" id="f-date-err"></span></div>
           <div class="field"><label for="f-budget">Indicative budget <span class="opt">(optional)</span></label>
             <select id="f-budget" name="budget"><option value="">Prefer not to say</option><option>Under KSh 1M</option><option>KSh 1M to 5M</option><option>KSh 5M to 20M</option><option>Over KSh 20M</option><option>Donor-funded, to be confirmed</option></select></div>
           <div class="field full"><label for="f-service">What can we help with? *</label><select id="f-service" name="service" required aria-describedby="f-service-err">{svc_opts}</select><span class="field__error" id="f-service-err"></span></div>
@@ -1504,3 +1501,39 @@ def sync_csp():
 if __name__ == "__main__":
     build_home(); build_group(); build_services(); build_divisions(); build_contact(); build_brand()
     build_legal(); build_404(); build_print_redirect(); build_sitemap(); sync_csp()
+
+
+def write_sw():
+    """Offline copy: after one visit the main pages open with no connection."""
+    import hashlib
+    pages = ["/", "/services/", "/divisions/", "/group/", "/contact/"]
+    files = pages + [f"/assets/css/site.css?v={CSS_V}", f"/assets/js/site.js?v={JS_V}", f"/assets/js/gx.js?v={GX_JS_V}",
+                     "/assets/fonts/archivo-var.woff2", "/assets/brand-lion.png"]
+    h = hashlib.sha256("".join(files).encode())
+    for p in pages:
+        h.update(open(os.path.join(ROOT, p.strip("/"), "index.html"), "rb").read())
+    with open(os.path.join(ROOT, "sw.js"), "w", encoding="utf-8") as f:
+        f.write("""/* Written by tools/build.py. Network first, saved copy when there is no connection. */
+var CACHE = 'gallant-%s';
+var FILES = %s;
+self.addEventListener('install', function (e) {
+  e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(FILES); }).then(function () { return self.skipWaiting(); }));
+});
+self.addEventListener('activate', function (e) {
+  e.waitUntil(caches.keys().then(function (ks) { return Promise.all(ks.filter(function (k) { return k !== CACHE; }).map(function (k) { return caches.delete(k); })); }).then(function () { return self.clients.claim(); }));
+});
+self.addEventListener('fetch', function (e) {
+  var r = e.request;
+  if (r.method !== 'GET' || new URL(r.url).origin !== location.origin) return;
+  e.respondWith(fetch(r).then(function (res) {
+    if (res.ok) { var copy = res.clone(); e.waitUntil(caches.open(CACHE).then(function (c) { return c.put(r, copy); })); }
+    return res;
+  }).catch(function () {
+    return caches.match(r, { ignoreSearch: r.mode === 'navigate' }).then(function (m) { return m || (r.mode === 'navigate' ? caches.match('/') : Response.error()); });
+  }));
+});
+""" % (h.hexdigest()[:10], json.dumps(files)))
+    print("wrote sw.js")
+
+
+write_sw()
