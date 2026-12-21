@@ -213,6 +213,12 @@
     var live = root.querySelector('[data-deck-live]');
     var index = root.querySelectorAll('[data-deck-go]');
     root.classList.add('is-deck');
+    /* the keyboard reaches only the side of the top card that is showing */
+    function reach(c, isTop) {
+      var back = c.classList.contains('is-flipped');
+      c.querySelectorAll('.gx-card__front').forEach(function (a) { a.tabIndex = isTop && !back ? 0 : -1; });
+      c.querySelectorAll('.gx-card__back a,.gx-card__back button').forEach(function (a) { a.tabIndex = isTop && back ? 0 : -1; });
+    }
     function layout() {
       order.forEach(function (ci, depth) {
         var c = cards[ci];
@@ -220,8 +226,8 @@
         c.style.zIndex = String(flying ? n + 1 : n - depth);
         c.classList.toggle('is-top', depth === 0);
         c.setAttribute('aria-hidden', depth === 0 ? 'false' : 'true');
-        c.querySelectorAll('a,button').forEach(function (a) { a.tabIndex = depth === 0 ? 0 : -1; });
         if (depth !== 0) c.classList.remove('is-flipped');
+        reach(c, depth === 0);
         if (flying) return;
         var d = Math.min(depth, 4);
         var fx = [0, -16, 16, -30, 30][d], fy = [0, 16, 16, 28, 28][d], rot = [0, -5, 5, -9, 9][d];
@@ -274,7 +280,7 @@
     cards.forEach(function (c) {
       var flip = c.querySelector('[data-flip]');
       c.querySelectorAll('[data-flip]').forEach(function (f) {
-        f.addEventListener('click', function (e) { if (moved) { e.preventDefault(); return; } c.classList.toggle('is-flipped'); f.setAttribute('aria-pressed', String(c.classList.contains('is-flipped'))); });
+        f.addEventListener('click', function (e) { if (moved) { e.preventDefault(); return; } c.classList.toggle('is-flipped'); reach(c, true); if (e.detail === 0) c.querySelector(c.classList.contains('is-flipped') ? '.gx-card__ask' : '.gx-card__front').focus(); f.setAttribute('aria-pressed', String(c.classList.contains('is-flipped'))); });
       });
     });
     /* drag the top card */

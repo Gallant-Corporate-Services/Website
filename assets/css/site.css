@@ -1079,3 +1079,6 @@ button, summary, .btn, .gx-pill, .gx-pair__btn, .gx-hero__go, .gx-cta__go { user
   .gx-nums:not(.gx-nums--4) .gx-num:nth-child(2) .gx-num__n { font-size: 72px; }
 }
 @media (max-width: 860px) { .gx-hero--img .gx-hero__banner { background-image: linear-gradient(to bottom, rgba(249, 248, 245, 0) 30%, #f9f8f5 60%), url(../img/hero-sm.webp); } }
+
+/* keyboard: the page keeps up with the Tab key */
+html:has(:focus-visible) { scroll-behavior: auto; }
