@@ -33,13 +33,13 @@
     window.matchMedia('(min-width: 861px)').addEventListener('change', function (m) { if (m.matches) setOpen(false); });
   }
 
-  /* Reveal on scroll */
+  /* The closing banner unrolls once, the first time it is seen */
   doc.classList.add('js-ready');
-  var items = document.querySelectorAll('[data-reveal]');
+  var items = document.querySelectorAll('[data-unfurl]');
   if ('IntersectionObserver' in window && !reduce) {
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add('is-in'); io.unobserve(en.target); } });
-    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+    }, { threshold: 0.2 });
     items.forEach(function (el) { io.observe(el); });
   } else {
     items.forEach(function (el) { el.classList.add('is-in'); });
