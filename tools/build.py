@@ -278,7 +278,7 @@ def head(path, title, desc, ld, robots="index, follow, max-image-preview:large, 
 <meta name="robots" content="{robots}">
 <link rel="canonical" href="{url}">
 <meta name="author" content="Gallant Corporate Services Ltd">
-<meta name="theme-color" content="#f4f1ea">
+<meta name="theme-color" content="#f9f8f5">
 <meta name="format-detection" content="telephone=no">
 <meta name="geo.region" content="KE-30"><meta name="geo.placename" content="Nairobi, Kenya"><meta name="geo.position" content="-1.2864;36.8172"><meta name="ICBM" content="-1.2864, 36.8172">
 <meta property="og:type" content="{og_type}">
@@ -324,7 +324,7 @@ def header(active):
       <ul class="nav__list" role="list">{links}</ul>
       <div class="nav__actions">
         <a class="header-phone" href="tel:{PHONE_KE_TEL}" aria-label="Call {PHONE_KE}">{icon("phone")}</a>
-        <a class="btn btn--primary btn--sm" href="/contact/">Request a proposal {ARROW}</a>
+        <a class="btn btn--primary btn--sm" href="/contact/">Request a proposal</a>
       </div>
       <p class="nav__contact"><a href="tel:{PHONE_KE_TEL}">{PHONE_KE}</a><a href="mailto:{EMAIL}">{EMAIL}</a></p>
     </nav>
@@ -343,7 +343,7 @@ def footer():
     <div class="footer-cta">
       <div>
         <p class="eyebrow">Start a project</p>
-        <h2 class="h2 mt-m">Ready when the date is set.</h2>
+        <h2 class="h2 mt-m">Ready when the date is set</h2>
       </div>
       <div class="footer-cta__side">
         <p>Tell us the objective and the date. We will come back with a scope, a budget and a plan, usually within two working days.</p>
@@ -444,7 +444,7 @@ def mark(word):
 
 def entity_cards():
     return f'''<div class="grid grid-3">
-  <article class="card card--link card--edge-ink" data-reveal>
+  <article class="card card--link card--edge-ink">
     <span class="card__index">01 · Parent company</span>
     <span class="card__logo" aria-hidden="true">{pic("/assets/brand-lion.png", "Gallant Corporate Services lion mark", h=52)}</span>
     <h3 class="h3"><a class="card__link" href="/group/">Gallant Corporate Services</a></h3>
@@ -452,7 +452,7 @@ def entity_cards():
     <p class="body">The production entity, coordinating planning, logistics and financial reporting from concept to closeout.</p>
     <span class="card__foot"><span>Meet the team {ARROW}</span></span>
   </article>
-  <article class="card card--link card--edge-accent" data-reveal style="--d:.08s">
+  <article class="card card--link card--edge-accent">
     <span class="card__index">02 · Division</span>
     <span class="card__logo" aria-hidden="true">{pic("/assets/gbi-lockup.png", "Gallant Branding International logo", h=48, style="height:48px")}</span>
     <h3 class="h3"><a class="card__link" href="/divisions/#gbi">Gallant Branding International</a></h3>
@@ -460,7 +460,7 @@ def entity_cards():
     <p class="body">Industrial apparel, large-format signage and corporate branding, produced in-house, on time and on budget.</p>
     <span class="card__foot"><span>See the division {ARROW}</span></span>
   </article>
-  <article class="card card--link card--edge-loop" data-reveal style="--d:.16s">
+  <article class="card card--link card--edge-loop">
     <span class="card__index">03 · Division</span>
     <span class="card__logo" aria-hidden="true">{pic("/assets/gla-logo-clean.png", "Gallant Loop Africa logo", h=52)}</span>
     <h3 class="h3"><a class="card__link" href="/divisions/#gla">Gallant Loop Africa</a></h3>
@@ -473,18 +473,14 @@ def entity_cards():
 
 def process_block(ink=False):
     items = "".join(
-        f'<li data-reveal style="--d:{i * .07:.2f}s"><span class="process__dot"></span><span class="process__num">Step {i + 1:02d}</span><h3 class="h4">{amp(t)}</h3><p>{amp(d)}</p></li>'
+        f'<li><span class="process__dot"></span><span class="process__num">Step {i + 1}</span><h3 class="h4">{amp(t)}</h3><p>{amp(d)}</p></li>'
         for i, (t, d) in enumerate(PROCESS))
     return f'<ol class="process" role="list">{items}</ol>'
 
 
-def logo_marquee():
-    def track(hidden):
-        lis = "".join(
-            f'<li>{pic("/assets/logos/" + f, n, box=(160, 44))}</li>'
-            for f, n, u, w, h in CLIENTS)
-        return f'<ul class="marquee__track" role="list"{" aria-hidden=\"true\"" if hidden else ""}>{lis}</ul>'
-    return f'<div class="marquee">{track(False)}{track(True)}</div>'
+def logo_wall():
+    lis = "".join(f'<li>{pic("/assets/logos/" + f, n, box=(160, 44))}</li>' for f, n, u, w, h in CLIENTS)
+    return f'<ul class="gx-clients" role="list">{lis}</ul>'
 
 
 def faq_block(items):
@@ -561,7 +557,7 @@ def header(active):
     <nav class="gx-nav" aria-label="Main"><ul role="list">{links}</ul></nav>
     <div class="gx-head__end">
       <a class="gx-head__tel" href="tel:{PHONE_KE_TEL}" aria-label="Call Gallant on {PHONE_KE}">{icon("phone")}</a>
-      <a class="gx-head__go" href="/contact/"><span>Get a proposal</span><i><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></i></a>
+      <a class="gx-head__go" href="/contact/">Get a proposal</a>
     </div>
   </div>
 </header>
@@ -574,7 +570,7 @@ def header(active):
   <div class="gx-menu__panel">
     <nav aria-label="Mobile"><ul role="list">{mob}</ul></nav>
     <div class="gx-menu__foot">
-      <a class="gx-pill gx-pill--accent" href="/contact/">Get a proposal in 2 days</a>
+      <a class="gx-pill gx-pill--accent" href="/contact/">Get a proposal</a>
       <p><a href="tel:{PHONE_KE_TEL}">{PHONE_KE}</a><a href="mailto:{EMAIL}">Email us</a></p>
     </div>
   </div>
@@ -657,27 +653,27 @@ def _pond():
 </div>'''
 
 
-# One call-to-action card per page, each in its own colour
+# One call to action per page: same stitched banner, words for that page
 CTA = {
-    "/": ("pink", "Got a date? We&rsquo;ll bring the plan.", "Send the date and a rough budget. You get a costed plan in two working days.", "Get a proposal"),
-    "/services/": ("ink", "One service or all eight? Tell us which.", "Pick the workstreams you need and we price each one, with what&rsquo;s included.", "Ask for a quote"),
-    "/group/": ("green", "Want one team answerable for the day?", "Tell us about the event. One contact owns it from the brief to the closeout report.", "Start a brief"),
-    "/divisions/": ("sand", "Need branding made on a deadline?", "Send the quantities and the date. Our own floor at 56 Nanyuki Road makes it.", "Send the details"),
-    "/contact/": ("paper", "Rather talk it through?", "Call the Nairobi office, or email the team and tell us what you&rsquo;re planning.", "Email us"),
+    "/": ("Got a date? We&rsquo;ll bring the plan", "Send the date and a rough budget. You get a costed plan, usually within two working days.", "Get a proposal"),
+    "/services/": ("One service or all eight? Tell us which", "Pick the workstreams you need and we price each one, with what&rsquo;s included.", "Ask for a quote"),
+    "/group/": ("Want one team answerable for the day?", "Tell us about the event. One contact owns it from the brief to the closeout report.", "Start a brief"),
+    "/divisions/": ("Need branding made on a deadline?", "Send the quantities and the date. Our own floor at 56 Nanyuki Road makes it.", "Send the details"),
+    "/contact/": ("Rather talk it through?", "Call the Nairobi office, or email the team and tell us what you&rsquo;re planning.", "Email us"),
 }
-CTA_DEFAULT = ("blush", "Planning something? Let&rsquo;s talk.", "Send the date and a rough budget. You get a costed plan in two working days.", "Get a proposal")
+CTA_DEFAULT = ("Planning something? Let&rsquo;s talk", "Send the date and a rough budget. You get a costed plan, usually within two working days.", "Get a proposal")
 
 
 def _note(path):
-    tone, h, ptxt, go = CTA.get(path, CTA_DEFAULT)
+    h, ptxt, go = CTA.get(path, CTA_DEFAULT)
     href = f"mailto:{EMAIL}" if path == "/contact/" else "/contact/"
-    arrow = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
-    return (f'<section class="gx-cta gx-cta--{tone}" data-reveal>\n'
+    return (f'<div data-unfurl><section class="gx-cta">\n'
+            f'    {grommets()}\n'
             f'    <h2 class="gx-cta__h">{h}</h2>\n'
             f'    <p class="gx-cta__p">{ptxt}</p>\n'
-            f'    <a class="gx-cta__go" href="{href}"><span>{go}</span><i>{arrow}</i></a>\n'
+            f'    <a class="gx-cta__go" href="{href}">{go}</a>\n'
             f'    <a class="gx-cta__tel" href="tel:{PHONE_KE_TEL}">or call {PHONE_KE}</a>\n'
-            f'  </section>')
+            f'  </section></div>')
 
 
 def footer(path=""):
@@ -753,7 +749,7 @@ def deck(uid="deck"):
     </div>
   </div>
 </li>'''
-        idx += f'<li><a href="/services/#{sid}" data-deck-go="{i}" title="{name}"><b class="visually-hidden">{name}</b></a></li>'
+        idx += f'<li><a href="/services/#{sid}" data-deck-go="{i}" ><span>{name}</span></a></li>'
     return f'''<div class="gx-deck" data-deck>
   <div class="gx-deck__table">
     <ul class="gx-deck__stack" role="list" aria-label="Service cards">{cards}</ul>
@@ -768,54 +764,38 @@ def deck(uid="deck"):
 
 
 def company_cards():
-    cos = [
-        ("ink", "/assets/brand-lion.png", "Gallant Corporate Services lion mark", "Event production &amp; management", "Gallant Corporate Services",
-         "Runs the whole event: planning, logistics, suppliers, the day itself and the closeout report.",
-         ["Concept to closeout", "One scope. One budget. One team answerable for the day."],
-         ["Conferences", "State events", "Launches"], "Head office · Nairobi CBD", "/group/", "Meet the team"),
-        ("accent", "/assets/gbi-lockup.png", "Gallant Branding International logo", "In-house manufacturing", "Gallant Branding International",
-         "Makes the apparel, large-format signage and branding your delegates see, on its own production floor.",
-         ["Made at 56 Nanyuki Road", "Design changes don't wait on an outside printer."],
-         ["Apparel", "Signage", "Merchandise"], "10+ years of production", "/divisions/#gbi", "See the floor"),
-        ("loop", "/assets/gla-logo-clean.png", "Gallant Loop Africa logo", "Circular economy", "Gallant Loop Africa",
-         "Recovers banners, lanyards and fabric after the event and remakes them into new kits and products.",
-         ["Recover. Remake. Report.", "ESG outcomes you can put in front of a board or a donor."],
-         ["Upcycled kits", "Eco décor", "ESG data"], "For ESG and donor targets", "/divisions/#gla", "How it works"),
-    ]
-    out = ""
-    for k, (tone, logo, alt, anchor, name, desc, fact, chips, meta, href, cta) in enumerate(cos):
-        chip = "".join(f"<li>{c}</li>" for c in chips)
-        out += f'''<article class="gx-co gx-co--{tone}" data-reveal style="--d:{k * .08:.2f}s">
-  <div class="gx-swipe" data-swipe>
-    <div class="gx-swipe__track" tabindex="0" role="group" aria-label="{name}, three panels">
-      <div class="gx-swipe__slide gx-swipe__slide--logo">{pic(logo, alt, h=64, style="height:64px;width:auto")}</div>
-      <div class="gx-swipe__slide gx-swipe__slide--fact"><p><strong>{fact[0]}</strong>{fact[1]}</p></div>
-      <div class="gx-swipe__slide gx-swipe__slide--chips"><ul role="list">{chip}</ul></div>
-    </div>
-    <div class="gx-swipe__dots"><button type="button" aria-label="Panel 1"></button><button type="button" aria-label="Panel 2"></button><button type="button" aria-label="Panel 3"></button></div>
-  </div>
-  <div class="gx-co__body">
-    <p class="gx-co__anchor">{anchor}</p>
-    <h3 class="gx-co__name">{name}</h3>
-    <p class="gx-co__desc">{desc}</p>
-  </div>
-  <div class="gx-co__row"><span>{meta}</span><a class="gx-pill gx-pill--sm" href="{href}">{cta}<span class="visually-hidden">: {name}</span></a></div>
-</article>'''
-    return f'<div class="gx-cos">{out}</div>'
-
-
-# =========================================================================== PAGES
-def build_home():
-    board_rows = [
+    """A sample event day, with the company responsible for each line, beside the three companies."""
+    day = [
         ("06:00", "Crew call &amp; site build", "Ground operations, staging, AV", "gcs"),
         ("07:30", "Branding goes live", "Signage &amp; apparel, made in-house", "gbi"),
         ("08:00", "Accreditation opens", "Delegate registration &amp; protocol", "gcs"),
         ("09:30", "Opening plenary", "Stage &amp; technical direction", "gcs"),
         ("17:30", "Breakdown &amp; recovery", "Banners, lanyards, fabric collected", "gla"),
     ]
-    rows = "".join(
-        f'<li class="board__row"><span class="board__time">{t}</span><span class="board__what">{w}<small>{s}</small></span>{tag(k, {"gcs": "GCS", "gbi": "GBI", "gla": "GLA"}[k])}</li>'
-        for t, w, s, k in board_rows)
+    cos = [
+        ("gcs", "/assets/brand-lion.png", "Gallant Corporate Services",
+         "Runs the whole event: planning, logistics, suppliers, the day itself and the closeout report.", "/group/", "Who does what"),
+        ("gbi", "/assets/gbi-lockup.png", "Gallant Branding International",
+         "Makes the apparel, signage and merchandise at 56 Nanyuki Road, so design changes don't wait on an outside printer.", "/divisions/#gbi", "See the production floor"),
+        ("gla", "/assets/gla-logo-clean.png", "Gallant Loop Africa",
+         "Recovers banners, lanyards and fabric after the event and remakes them, with ESG results you can report.", "/divisions/#gla", "How recovery works"),
+    ]
+    rows = "".join(f'<li><time>{t}</time><div><p class="gx-run__what">{w}</p><p class="gx-run__how">{s}</p></div>{tag(k)}</li>' for t, w, s, k in day)
+    firms = "".join(
+        f'<article class="gx-firm"><span class="gx-firm__logo">{pic(logo, "", h=40)}</span><div><h3 class="gx-firm__name">{name}</h3>'
+        f'<p class="gx-firm__desc">{desc}</p><a class="text-link" href="{href}">{cta}</a></div></article>'
+        for k, logo, name, desc, href, cta in cos)
+    return f'''<div class="gx-day">
+      <figure class="gx-run">
+        <figcaption><span>Running order</span><span>Sample event day</span></figcaption>
+        <ol role="list">{rows}</ol>
+      </figure>
+      <div class="gx-firms">{firms}</div>
+    </div>'''
+
+
+# =========================================================================== PAGES
+def build_home():
     svc = "".join(
         f'<li><span class="svc-list__num">{i + 1:02d}</span><span class="svc-list__name"><a class="svc-list__link" href="/services/#{s[0]}">{s[1]}</a>'
         f'{"" if s[4] == "gcs" else f"<span class=\"svc-list__by svc-list__by--{s[4]}\">via {BY[s[4]].replace(chr(71)+"allant ", "")}</span>"}</span>'
@@ -827,9 +807,9 @@ def build_home():
         ("Paperwork that passes review", "Budgets tracked, suppliers reconciled and closeout documents ready for whoever signs off. Built for public procurement."),
         ("ESG results you can report", "Gallant Loop Africa recovers banners, lanyards and fabric after the event and remakes them, with outcomes you can put in a report."),
     ]
-    feats = "".join(f'<li data-reveal><span class="features__num">{i + 1:02d}</span><div><h3 class="h4">{t}</h3><p>{d}</p></div></li>' for i, (t, d) in enumerate(reasons))
+    feats = "".join(f'<li><div><h3 class="h4">{t}</h3><p>{d}</p></div></li>' for i, (t, d) in enumerate(reasons))
     hero_img = next((f"/assets/img/hero{e}" for e in (".jpg", ".webp") if os.path.exists(os.path.join(ROOT, f"assets/img/hero{e}"))), "")
-    hero_attr = f' data-cloth-img="{hero_img}"' if hero_img else ""
+    hero_attr = f' data-cloth-img="{hero_img}" data-cloth-img-sm="/assets/img/hero-sm.webp"' if hero_img else ""
     main = f'''<section class="gx-hero{" gx-hero--img" if hero_img else ""}" aria-labelledby="hero-title">
   <div class="gx-cloth gx-hero__banner" data-cloth="#f9f8f5"{hero_attr}>
     {grommets()}
@@ -843,15 +823,15 @@ def build_home():
 
 <section class="logos" aria-labelledby="clients-title">
   <div class="container">
-    <h2 class="logos__label" id="clients-title">Trusted by government, development partners and blue-chip corporates</h2>
+    <h2 class="logos__label" id="clients-title">Some of the institutions we have worked with</h2>
+    {logo_wall()}
   </div>
-  {logo_marquee()}
 </section>
 
 <section class="section" aria-labelledby="group-title">
   <div class="container">
     <div class="gx-head2">
-      <h2 class="h2" id="group-title">Three companies. One contract. One team answerable for the day.</h2>
+      <h2 class="h2" id="group-title">Three companies, one contract, one team answerable for the day</h2>
       <p class="lead">Most agencies stitch an event together from outside suppliers, and every handover adds cost and risk. Gallant keeps planning, manufacturing and material recovery in-house, so quality, timelines and accountability stay with one team.</p>
     </div>
     {company_cards()}
@@ -860,27 +840,23 @@ def build_home():
 
 <section class="section gx-stats-sec" aria-labelledby="reach-title">
   <div class="container">
-    <div class="section-head">
-      <div>
-        <p class="eyebrow">By the numbers</p>
-        <h2 class="h2" id="reach-title">Reach most agencies do not have.</h2>
-      </div>
-      <p class="lead">A decade of production experience and a manufacturing floor of our own, working for the institutions that cannot afford a bad day.</p>
+    <div class="gx-nums-head">
+      <h2 class="h2" id="reach-title">Two countries, and a production floor of our own</h2>
+      <p class="lead">A decade of production experience, working for institutions that cannot afford a bad day.</p>
     </div>
-    <dl class="stats">
-      <div class="stat" data-reveal><dt class="visually-hidden">Years</dt><dd style="margin:0"><p class="stat__num">10<sup>+</sup></p><p class="stat__label">Years</p><p class="stat__desc">Combined production experience</p></dd></div>
-      <div class="stat" data-reveal style="--d:.06s"><dt class="visually-hidden">Divisions</dt><dd style="margin:0"><p class="stat__num">2</p><p class="stat__label">Divisions</p><p class="stat__desc">Manufacturing &amp; circular economy</p></dd></div>
-      <div class="stat" data-reveal style="--d:.12s"><dt class="visually-hidden">Institutions</dt><dd style="margin:0"><p class="stat__num">50<sup>+</sup></p><p class="stat__label">Institutions</p><p class="stat__desc">Public &amp; private clients served</p></dd></div>
-      <div class="stat" data-reveal style="--d:.18s"><dt class="visually-hidden">Countries</dt><dd style="margin:0"><p class="stat__num">2</p><p class="stat__label">Countries</p><p class="stat__desc">Offices in Kenya &amp; South Sudan</p></dd></div>
+    <dl class="gx-nums">
+      <div class="gx-num"><dt>Years</dt><dd><span class="gx-num__n" data-count>10+</span><span class="gx-num__d">Combined production experience</span></dd></div>
+      <div class="gx-num"><dt>Institutions</dt><dd><span class="gx-num__n" data-count>50+</span><span class="gx-num__d">Public and private clients served</span></dd></div>
+      <div class="gx-num"><dt>Countries</dt><dd><span class="gx-num__n" data-count>2</span><span class="gx-num__d">Offices in Kenya and South Sudan</span></dd></div>
     </dl>
   </div>
 </section>
 
 <section class="section gx-deck-sec" aria-labelledby="svc-title">
   <div class="container">
-    <div class="gx-head2 gx-head2--c">
-      <h2 class="h2" id="svc-title">Pick a card. Any card.</h2>
-      <p class="lead">Eight services, one team. Hire us for a single workstream or the whole production. Flip a card to see what's included, then ask for that one.</p>
+    <div class="gx-head2">
+      <h2 class="h2" id="svc-title">Hire us for one service, or all eight</h2>
+      <p class="lead">The same team runs a single workstream or the whole production. Flip a card to see what's included.</p>
     </div>
     {deck()}
   </div>
@@ -890,8 +866,7 @@ def build_home():
   <div class="container">
     <div class="section-head">
       <div>
-        <p class="eyebrow">How we work</p>
-        <h2 class="h2" id="process-title">One engagement model, concept to closeout.</h2>
+        <h2 class="h2" id="process-title">How we run an event, from concept to closeout</h2>
       </div>
       <p class="lead">Five stages, one accountable team. You always know what happens next, who owns it and what it costs.</p>
     </div>
@@ -902,9 +877,9 @@ def build_home():
 <section class="section" aria-labelledby="why-title">
   <div class="container split">
     <div>
-      <h2 class="h2" id="why-title">Where the value comes from.</h2>
+      <h2 class="h2" id="why-title">What you get from one contract</h2>
       <p class="lead mt-m">The same disciplined delivery for a government convening or a corporate launch, and fewer moving parts for you to manage.</p>
-      <div class="btn-row mt-l"><a class="gx-pill" href="/contact/">Brief us on your event {ARROW}</a></div>
+      <div class="btn-row mt-l"><a class="gx-pill" href="/contact/">Brief us on your event</a></div>
     </div>
     <ul class="features" role="list" style="grid-template-columns:1fr">{feats}</ul>
   </div>
@@ -913,8 +888,7 @@ def build_home():
 <section class="section section--paper-2" aria-labelledby="faq-title">
   <div class="container split">
     <div>
-      <p class="eyebrow">Questions</p>
-      <h2 class="h2 mt-m" id="faq-title">What clients ask before they call.</h2>
+      <h2 class="h2" id="faq-title">What clients ask before they call</h2>
       <p class="lead mt-m">Something else on your mind? Email <a class="text-link" href="mailto:{EMAIL}">{EMAIL}</a>.</p>
     </div>
     {faq_block(FAQ)}
@@ -933,7 +907,7 @@ def build_group():
         ("Sustainable event solutions", ["gla", "gcs"]), ("Upcycling &amp; ESG reporting", ["gla", "gcs"]), ("Financial reporting &amp; closeout", ["gcs"]),
     ]
     trs = "".join(
-        f'<tr><th scope="row"><span>{i + 1:02d}</span>{n}</th><td>{tag(ks[0])}{"".join(tag(k, soft=True) for k in ks[1:])}</td></tr>'
+        f'<tr><th scope="row">{n}</th><td>{tag(ks[0])}{"".join(tag(k, soft=True) for k in ks[1:])}</td></tr>'
         for i, (n, ks) in enumerate(rows))
     reasons = [
         ("The one-roof advantage", "Event management, in-house manufacturing and sustainability combined, reducing supply-chain risk and giving clients a single point of accountability."),
@@ -942,12 +916,12 @@ def build_group():
         ("Public and corporate fluency", "Equally at home inside a government convening or a corporate brand activation, with the same disciplined delivery either way."),
         ("Regional delivery capability", "Headquartered in Nairobi, with delivery experience extending into South Sudan and across East Africa."),
     ]
-    feats = "".join(f'<li data-reveal><span class="features__num">{i + 1:02d}</span><div><h3 class="h4">{t}</h3><p>{d}</p></div></li>' for i, (t, d) in enumerate(reasons))
+    feats = "".join(f'<li><div><h3 class="h4">{t}</h3><p>{d}</p></div></li>' for i, (t, d) in enumerate(reasons))
     main = f'''<section class="page-hero" aria-labelledby="pg-title">
   <div class="container">
     <p class="eyebrow">About Gallant</p>
     <div class="page-hero__grid">
-      <h1 class="h1" id="pg-title">A single accountable partner, from first concept to final report.</h1>
+      <h1 class="h1" id="pg-title">A single accountable partner, from first concept to final report</h1>
       <div>
         <p class="lead">Gallant Corporate Services Ltd is a Nairobi-based holding company delivering event production, brand experiences and public-sector convenings across Kenya and East Africa.</p>
         <a class="link-arrow mt-m" href="/contact/">Talk to the team {ARROW}</a>
@@ -955,17 +929,16 @@ def build_group():
     </div>
   </div>
 </section>
-<hr class="rule container" style="max-width:calc(var(--max) - 2*var(--gutter))">
+<div class="container"><hr class="rule"></div>
 
 <section class="section" aria-labelledby="org-title">
   <div class="container">
     <div class="section-head section-head--stack">
-      <p class="eyebrow">Structure</p>
-      <h2 class="h2" id="org-title">One holding company. Two specialist divisions.</h2>
+            <h2 class="h2" id="org-title">One holding company, two specialist divisions</h2>
       <p class="lead mt-m">The parent runs the event. The divisions give it a manufacturing arm and a sustainability arm most agencies have to outsource. Planning, design, in-house manufacturing and on-site execution sit under one roof, so clients deal with one accountable partner from concept to closeout.</p>
     </div>
     <div class="org">
-      <div class="card card--edge-ink org__parent" data-reveal>
+      <div class="card card--edge-ink org__parent">
         <span class="pill">Parent company</span>
         <span class="card__logo" aria-hidden="true">{pic("/assets/brand-lion.png", "Gallant Corporate Services lion mark", h=52)}</span>
         <h3 class="h3">Gallant Corporate Services</h3>
@@ -974,14 +947,14 @@ def build_group():
       </div>
       <div class="org__lines" aria-hidden="true"></div>
       <div class="org__children">
-        <article class="card card--link card--edge-accent" data-reveal>
+        <article class="card card--link card--edge-accent">
           <span class="card__logo" aria-hidden="true">{pic("/assets/gbi-lockup.png", "Gallant Branding International logo", h=56, style="height:56px")}</span>
           <h3 class="h3"><a class="card__link" href="/divisions/#gbi">Gallant Branding International</a></h3>
           <p class="card__kicker">Manufacturing arm</p>
           <p class="body">Industrial apparel, signage and corporate branding, manufactured in-house and backed by over a decade of production.</p>
           <span class="card__foot" style="width:100%"><span>See the division {ARROW}</span></span>
         </article>
-        <article class="card card--link card--edge-loop" data-reveal style="--d:.08s">
+        <article class="card card--link card--edge-loop">
           <span class="card__logo" aria-hidden="true">{pic("/assets/gla-lockup.png", "Gallant Loop Africa logo", h=72, style="height:72px")}</span>
           <h3 class="h3"><a class="card__link" href="/divisions/#gla">Gallant Loop Africa</a></h3>
           <p class="card__kicker card__kicker--loop">Circular economy</p>
@@ -997,12 +970,11 @@ def build_group():
   <div class="container">
     <div class="section-head">
       <div>
-        <p class="eyebrow">Responsibilities</p>
-        <h2 class="h2" id="who-title">Who does what, and who owns it.</h2>
+        <h2 class="h2" id="who-title">Who does what, and who owns it</h2>
       </div>
       <p class="lead">Every capability an event needs, mapped to the entity that owns it. One team coordinates all three.</p>
     </div>
-    <div class="table-wrap" data-reveal>
+    <div class="table-wrap">
       <table class="cap-table">
         <caption class="visually-hidden">Capabilities and the Gallant entity that leads each one</caption>
         <thead><tr><th scope="col">Capability</th><th scope="col" style="text-align:right">Led by · supported by</th></tr></thead>
@@ -1016,18 +988,17 @@ def build_group():
   <div class="container">
     <div class="section-head">
       <div>
-        <p class="eyebrow">The market</p>
-        <h2 class="h2" id="market-title">At the centre of a growing events economy.</h2>
+        <h2 class="h2" id="market-title">At the centre of a growing events economy</h2>
       </div>
       <p class="lead">Kenya is one of Africa's leading destinations for meetings, incentives, conferences and exhibitions. Gallant is positioned to deliver the production these high-profile convenings demand.</p>
     </div>
-    <dl class="stats">
-      <div class="stat" data-reveal><dt class="visually-hidden">MICE share of tourism arrivals</dt><dd style="margin:0"><p class="stat__num">27<sup>%</sup></p><p class="stat__desc">Of Kenya's 2024 tourism arrivals were MICE-related</p></dd></div>
-      <div class="stat" data-reveal style="--d:.06s"><dt class="visually-hidden">International conference delegates</dt><dd style="margin:0"><p class="stat__num">37,405</p><p class="stat__desc">International conference delegates hosted, 2024</p></dd></div>
-      <div class="stat" data-reveal style="--d:.12s"><dt class="visually-hidden">Local conference delegates</dt><dd style="margin:0"><p class="stat__num">699<sup>K</sup></p><p class="stat__desc">Local conference delegates hosted, 2024</p></dd></div>
-      <div class="stat" data-reveal style="--d:.18s"><dt class="visually-hidden">Travel and tourism contribution to GDP</dt><dd style="margin:0"><p class="stat__num">1.2<sup>T</sup></p><p class="stat__desc">KSh, travel &amp; tourism contribution to GDP, 2024</p></dd></div>
+    <dl class="gx-nums gx-nums--4">
+      <div class="gx-num"><dt>MICE arrivals</dt><dd><span class="gx-num__n" data-count>27%</span><span class="gx-num__d">Share of Kenya's 2024 tourism arrivals</span></dd></div>
+      <div class="gx-num"><dt>International delegates</dt><dd><span class="gx-num__n" data-count>37,405</span><span class="gx-num__d">Hosted at conferences in 2024</span></dd></div>
+      <div class="gx-num"><dt>Local delegates</dt><dd><span class="gx-num__n" data-count>699K</span><span class="gx-num__d">Hosted at conferences in 2024</span></dd></div>
+      <div class="gx-num"><dt>Contribution to GDP</dt><dd><span class="gx-num__n" data-count>KSh&nbsp;1.2T</span><span class="gx-num__d">Travel and tourism, 2024</span></dd></div>
     </dl>
-    <div class="note-box">{icon("leaf")}<p>Policy across the region is shifting toward green certification and sustainable events, directly aligned with Gallant Loop Africa.</p></div>
+    <div class="note-box"><p>Policy across the region is shifting toward green certification and sustainable events, directly aligned with Gallant Loop Africa.</p></div>
     <p class="source">Source: Tourism Research Institute (Kenya) &amp; WTTC, 2024.</p>
   </div>
 </section>
@@ -1035,9 +1006,8 @@ def build_group():
 <section class="section" aria-labelledby="why-title">
   <div class="container split">
     <div>
-      <p class="eyebrow">Why Gallant</p>
-      <h2 class="h2 mt-m" id="why-title">Built to win, and to be reviewed.</h2>
-      <div class="btn-row mt-l"><a class="btn btn--primary" href="/contact/">Request a proposal {ARROW}</a></div>
+      <h2 class="h2" id="why-title">What Gallant brings to a contract</h2>
+      <div class="btn-row mt-l"><a class="btn btn--primary" href="/contact/">Request a proposal</a></div>
     </div>
     <ul class="features" role="list" style="grid-template-columns:1fr">{feats}</ul>
   </div>
@@ -1048,13 +1018,13 @@ def build_group():
 
 
 def build_services():
-    nav = "".join(f'<li><a href="#{s[0]}"><span>{i + 1:02d}</span>{s[1]}</a></li>' for i, s in enumerate(SVC_H))
+    nav = "".join(f'<li><a href="#{s[0]}">{s[1]}</a></li>' for i, s in enumerate(SVC_H))
     arts = ""
     for i, (sid, name, desc, bullets, by) in enumerate(SVC_H):
         lis = "".join(f"<li>{b}</li>" for b in bullets)
         from urllib.parse import quote
-        arts += f'''<article class="svc{" svc--loop" if by == "gla" else ""}" id="{sid}" aria-labelledby="{sid}-t" data-reveal>
-  <div class="svc__head"><span class="svc__num">{i + 1:02d}</span><h3 class="h2" id="{sid}-t" style="font-size:clamp(28px,3.2vw,44px)">{name}</h3></div>
+        arts += f'''<article class="svc{" svc--loop" if by == "gla" else ""}" id="{sid}" aria-labelledby="{sid}-t">
+  <div class="svc__head"><h3 class="h2" id="{sid}-t" style="font-size:clamp(28px,3.2vw,44px)">{name}</h3></div>
   <div>
     <p class="body" style="font-size:18px">{desc}</p>
     <p class="svc__by">{tag(by, "Led by " + BY[by])}</p>
@@ -1073,24 +1043,17 @@ def build_services():
   <div class="container">
     <p class="eyebrow">Services</p>
     <div class="page-hero__grid">
-      <h1 class="h1" id="pg-title">The full event lifecycle. Or any single workstream.</h1>
+      <h1 class="h1" id="pg-title">The full event lifecycle, or any single workstream</h1>
       <div>
         <p class="lead">From first concept to final report, our scope covers the full event lifecycle. Engage us for one workstream, or the complete production.</p>
         <a class="link-arrow mt-m" href="#process">See how we work {icon("down")}</a>
       </div>
     </div>
     <div class="pillars mt-xl">
-      <div class="pillar" data-reveal><p class="pillar__big">One</p><h2 class="h4">Accountable partner</h2><p>One team owns planning, production and reporting. No finger-pointing between suppliers when it matters most.</p></div>
-      <div class="pillar" data-reveal style="--d:.08s"><p class="pillar__big">In-house</p><h2 class="h4">Manufacturing &amp; branding</h2><p>Apparel, signage and branding made under our own roof: fewer failure points, tighter timelines, protected quality.</p></div>
-      <div class="pillar" data-reveal style="--d:.16s"><p class="pillar__big">Audit-ready</p><h2 class="h4">Closeout on every project</h2><p>Budgets tracked, suppliers reconciled, documentation that satisfies whoever signs off, every single time.</p></div>
+      <div class="pillar"><h2 class="h4">One accountable partner</h2><p>One team owns planning, production and reporting. No finger-pointing between suppliers when it matters most.</p></div>
+      <div class="pillar"><h2 class="h4">In-house manufacturing &amp; branding</h2><p>Apparel, signage and branding made under our own roof: fewer failure points, tighter timelines, protected quality.</p></div>
+      <div class="pillar"><h2 class="h4">Audit-ready closeout on every project</h2><p>Budgets tracked, suppliers reconciled, documentation that satisfies whoever signs off.</p></div>
     </div>
-  </div>
-</section>
-
-<section class="section gx-deck-sec section--paper-2" aria-labelledby="deck-title">
-  <div class="container">
-    <div class="gx-head2 gx-head2--c"><h2 class="h2" id="deck-title">Deal yourself a service.</h2><p class="lead">Each card is one workstream. Flip it for what's included, or ask us about it straight away.</p></div>
-    {deck()}
   </div>
 </section>
 
@@ -1110,8 +1073,7 @@ def build_services():
   <div class="container">
     <div class="section-head">
       <div>
-        <p class="eyebrow">How we work</p>
-        <h2 class="h2" id="process-title">One engagement model, concept to closeout.</h2>
+        <h2 class="h2" id="process-title">How we run an event, from concept to closeout</h2>
       </div>
       <p class="lead">Five stages, one accountable team. Join at any stage or hand us the whole thing.</p>
     </div>
@@ -1132,9 +1094,9 @@ def build_divisions():
   <path d="M 300 300 A 140 140 0 0 1 100 300" fill="none" stroke="#1e5b3e" stroke-width="3" marker-end="url(#ah)"/>
   <path d="M 68 236 A 140 140 0 0 1 172 62" fill="none" stroke="#1e5b3e" stroke-width="3" marker-end="url(#ah)"/>
   <g font-family="Archivo, sans-serif" text-anchor="middle">
-    <circle cx="200" cy="60" r="40" fill="#1e5b3e"/><text x="200" y="66" fill="#fff" font-size="16" font-weight="700">Recover</text>
-    <circle cx="321" cy="270" r="40" fill="#1e5b3e"/><text x="321" y="276" fill="#fff" font-size="16" font-weight="700">Remake</text>
-    <circle cx="79" cy="270" r="40" fill="#1e5b3e"/><text x="79" y="276" fill="#fff" font-size="16" font-weight="700">Report</text>
+    <circle cx="200" cy="60" r="40" fill="#1e5b3e"/><text x="200" y="66" fill="#fff" font-size="16" font-weight="600">Recover</text>
+    <circle cx="321" cy="270" r="40" fill="#1e5b3e"/><text x="321" y="276" fill="#fff" font-size="16" font-weight="600">Remake</text>
+    <circle cx="79" cy="270" r="40" fill="#1e5b3e"/><text x="79" y="276" fill="#fff" font-size="16" font-weight="600">Report</text>
   </g>
   <image href="/assets/gla-logo-clean.png" x="146" y="160" width="108" height="97"/>
 </svg>'''
@@ -1142,7 +1104,7 @@ def build_divisions():
   <div class="container">
     <p class="eyebrow">Divisions</p>
     <div class="page-hero__grid">
-      <h1 class="h1" id="pg-title">Manufacturing and sustainability, under one roof.</h1>
+      <h1 class="h1" id="pg-title">Manufacturing and sustainability, under one roof</h1>
       <div>
         <p class="lead">Two operating divisions give Gallant reach most agencies lack: a manufacturing arm for our own branding, apparel and signage, and a circular economy division that turns used event materials into new products.</p>
         <div class="btn-row mt-m"><a class="btn btn--ghost" href="#gbi">Branding International</a><a class="btn btn--ghost" href="#gla">Loop Africa</a></div>
@@ -1158,13 +1120,13 @@ def build_divisions():
       {pic("/assets/gbi-lockup.png", "Gallant Branding International logo", h=72)}
     </div>
     <div class="split split--even">
-      <div class="panel" data-reveal>
+      <div class="panel">
         <div class="panel__top"><span>Production floor</span><span>56 Nanyuki Road</span></div>
-        <p class="panel__big">Designed in the boardroom. <em>Delivered on site.</em></p>
-        <ul class="panel__tiles" role="list"><li><span>01</span>Industrial apparel</li><li><span>02</span>Large-format signage</li><li><span>03</span>Corporate branding</li></ul>
+        <p class="panel__big">Designed in the boardroom, delivered on site</p>
+        <ul class="panel__tiles" role="list"><li>Industrial apparel</li><li>Large-format signage</li><li>Corporate branding</li></ul>
       </div>
       <div>
-        <h3 class="h3">What is designed in the boardroom is exactly what is delivered on site.</h3>
+        <h3 class="h3">One floor makes everything your delegates see</h3>
         <p class="body mt-m">Outsourcing critical branding adds risk to cost, quality and timelines. Gallant Branding International removes it by keeping manufacturing in-house, with over a decade of experience producing industrial apparel, large-format signage and corporate branding, on time and on budget.</p>
         <p class="body">For procurement officers and brand managers, that means fewer points of failure, and one party accountable for everything delegates and the public see.</p>
         <dl class="mini-stats">
@@ -1173,7 +1135,7 @@ def build_divisions():
           <div><dt>Accountable party, end to end</dt><dd>1</dd></div>
         </dl>
         <ul class="chips" role="list"><li>Industrial apparel</li><li>Large-format signage</li><li>Corporate branding</li><li>Embroidery &amp; finishing</li></ul>
-        <div class="btn-row mt-l"><a class="btn btn--primary" href="/contact/?service=Branded%20apparel%2C%20signage%20%26%20merchandise">Get a branding quote {ARROW}</a></div>
+        <div class="btn-row mt-l"><a class="btn btn--primary" href="/contact/?service=Branded%20apparel%2C%20signage%20%26%20merchandise">Get a branding quote</a></div>
       </div>
     </div>
   </div>
@@ -1187,18 +1149,18 @@ def build_divisions():
     </div>
     <div class="split split--even">
       <div>
-        <h3 class="h3">Every event leaves materials behind. We put them back to work.</h3>
+        <h3 class="h3">Every event leaves materials behind. We put them back to work</h3>
         <p class="body mt-m">Events are resource-heavy. Gallant Loop Africa is our circular economy division, built to change that, upcycling post-use banners, lanyards, stage fabrics and signage into new delegate kits and corporate products.</p>
         <p class="body">For clients and donors with ESG targets, Gallant Loop Africa turns disposal cost into a measurable, reportable advantage.</p>
         <ol class="loop-steps" role="list">
-          <li><span>Step 01</span><strong>Recover</strong><p>Post-use materials collected on site</p></li>
-          <li><span>Step 02</span><strong>Remake</strong><p>Upcycled into kits and products</p></li>
-          <li><span>Step 03</span><strong>Report</strong><p>Measurable ESG outcomes documented</p></li>
+          <li><span>Step 1</span><strong>Recover</strong><p>Post-use materials collected on site</p></li>
+          <li><span>Step 2</span><strong>Remake</strong><p>Upcycled into kits and products</p></li>
+          <li><span>Step 3</span><strong>Report</strong><p>Measurable ESG outcomes documented</p></li>
         </ol>
         <ul class="chips" role="list"><li>Upcycled delegate kits</li><li>Eco-conscious décor</li><li>Reportable ESG</li></ul>
-        <div class="btn-row mt-l"><a class="btn btn--primary" href="/contact/?service=Sustainable%20event%20solutions">Plan a sustainable event {ARROW}</a></div>
+        <div class="btn-row mt-l"><a class="btn btn--primary" href="/contact/?service=Sustainable%20event%20solutions">Plan a sustainable event</a></div>
       </div>
-      <div class="loop-diagram" data-reveal>{loop_svg}</div>
+      <div class="loop-diagram">{loop_svg}</div>
     </div>
   </div>
 </section>'''
@@ -1215,8 +1177,7 @@ def build_contact():
     svc_opts = "".join(f'<option value="{esc(o)}">{esc(o)}</option>' for o in opts)
     svc_opts += '<optgroup label="Specific services">' + "".join(f'<option value="{esc(s[1])}">{esc(s[1])}</option>' for s in SERVICES) + "</optgroup>"
     offices = "".join(
-        f'''<article class="office" id="{["nairobi-cbd", "nairobi-industrial-area", "juba"][i]}" data-reveal style="--d:{i * .06:.2f}s">
-  <span class="office__pin" aria-hidden="true"></span>
+        f'''<article class="office" id="{["nairobi-cbd", "nairobi-industrial-area", "juba"][i]}">
   <p class="office__city">{o[1]}</p>
   <h3 class="office__name">{o[0]}</h3>
   <address>{o[2]}<br>{o[3]}</address>
@@ -1226,7 +1187,7 @@ def build_contact():
   <div class="container">
     <p class="eyebrow">Contact</p>
     <div class="page-hero__grid">
-      <h1 class="h1" id="pg-title">Let's talk about your event.</h1>
+      <h1 class="h1" id="pg-title">Let's talk about your event</h1>
       <p class="lead">Tell us the objective and the date. We will come back with a scope, a budget and a plan, usually within two working days.</p>
     </div>
   </div>
@@ -1247,21 +1208,21 @@ def build_contact():
           <div class="field"><label for="f-org">Organisation</label><input id="f-org" name="organisation" type="text" autocomplete="organization" placeholder="Institution or company"></div>
           <div class="field"><label for="f-email">Work email *</label><input id="f-email" name="email" type="email" autocomplete="email" required aria-describedby="f-email-err" placeholder="you@organisation.co.ke"><span class="field__error" id="f-email-err"></span></div>
           <div class="field"><label for="f-phone">Phone <span class="opt">(optional)</span></label><input id="f-phone" name="phone" type="tel" autocomplete="tel" placeholder="+254 7xx xxx xxx"></div>
-          <div class="field"><label for="f-date">Event date <span class="opt">(if known)</span></label><input id="f-date" name="date" type="date"></div>
+          <div class="field"><label for="f-date">Event date <span class="opt">(if known)</span></label><input id="f-date" name="date" type="date" aria-describedby="f-date-err"><span class="field__error" id="f-date-err"></span></div>
           <div class="field"><label for="f-budget">Indicative budget <span class="opt">(optional)</span></label>
             <select id="f-budget" name="budget"><option value="">Prefer not to say</option><option>Under KSh 1M</option><option>KSh 1M to 5M</option><option>KSh 5M to 20M</option><option>Over KSh 20M</option><option>Donor-funded, to be confirmed</option></select></div>
           <div class="field full"><label for="f-service">What can we help with? *</label><select id="f-service" name="service" required aria-describedby="f-service-err">{svc_opts}</select><span class="field__error" id="f-service-err"></span></div>
           <div class="field full"><label for="f-msg">A few words about it *</label><textarea id="f-msg" name="message" required aria-describedby="f-msg-err" placeholder="Scope, venue, delegate numbers, anything useful."></textarea><span class="field__error" id="f-msg-err"></span></div>
           <div class="field full"><label class="consent"><input id="f-consent" name="consent" type="checkbox" value="yes" required aria-describedby="f-consent-err"><span>I agree that Gallant may use these details to respond to my enquiry, as described in the <a class="text-link" href="/privacy/">privacy policy</a>. *</span></label><span class="field__error" id="f-consent-err"></span></div>
-          <div class="full"><button class="btn btn--primary btn--block" type="submit">Send enquiry {ARROW}</button>
+          <div class="full"><button class="btn btn--primary btn--block" type="submit">Send enquiry</button>
             <p class="form-status" role="status" aria-live="polite"></p>
-            <ul class="assure" role="list"><li>{icon("clock")} Reply within two working days</li><li>{icon("shield")} No obligation</li><li>{icon("check")} Details kept confidential</li></ul>
+            <ul class="assure" role="list"><li>We usually reply within two working days</li></ul>
           </div>
         </div>
       </form>
       <div class="success-panel" id="form-success" hidden tabindex="-1">
         {icon("circle-check")}
-        <h2 class="h3">Thank you. Your enquiry is with us.</h2>
+        <h2 class="h3">Thank you. Your enquiry is with us</h2>
         <p class="body mt-s" style="margin-inline:auto">A member of the team will reply within two working days. If your event is urgent, call <a class="text-link" href="tel:{PHONE_KE_TEL}">{PHONE_KE}</a>.</p>
       </div>
     </div>
@@ -1285,7 +1246,7 @@ def build_contact():
 <section class="section section--ink" aria-labelledby="offices-title">
   <div class="container">
     <div class="section-head">
-      <div><p class="eyebrow">Offices</p><h2 class="h2" id="offices-title">Three offices. Two countries.</h2></div>
+      <div><h2 class="h2" id="offices-title">Three offices in two countries</h2></div>
       <p class="lead">Head office in Nairobi's CBD, a production floor in Industrial Area, and a regional office in Juba.</p>
     </div>
     <div class="offices">{offices}</div>
@@ -1307,7 +1268,7 @@ def build_brand():
   <div class="container">
     <p class="eyebrow">The Gallant brand</p>
     <div class="page-hero__grid">
-      <h1 class="h1" id="pg-title">One mark. One voice. Everywhere.</h1>
+      <h1 class="h1" id="pg-title">One mark and one voice, everywhere</h1>
       <p class="lead">The assets and rules that keep Gallant consistent, on a summit stage, a tender document, or this website.</p>
     </div>
   </div>
@@ -1359,7 +1320,7 @@ def build_brand():
   <div class="container">
     <h2 class="h2" id="type-title">Typography</h2>
     <div class="type-specimen mt-l">
-      <div class="card"><p class="eyebrow eyebrow--plain">Display &amp; headlines · Archivo ExtraBold</p><p class="specimen-display" aria-hidden="true">Aa Bb Cc 0123</p><p class="body">Heavy weights with tight tracking for headlines. Sentence case, never all-caps shouting.</p></div>
+      <div class="card"><p class="eyebrow eyebrow--plain">Display &amp; headlines · Archivo SemiBold</p><p class="specimen-display" aria-hidden="true">Aa Bb Cc 0123</p><p class="body">One semibold weight with tight tracking for headlines. Sentence case, never all-caps shouting.</p></div>
       <div class="card"><p class="eyebrow eyebrow--plain">Body &amp; labels · Archivo Regular</p><p class="specimen-body" aria-hidden="true">Aa Bb Cc 0123</p><p class="body">One typeface, used with discipline: a quieter weight for body copy, labels, figures and captions, the connective tissue of every layout.</p></div>
     </div>
   </div>
@@ -1367,7 +1328,7 @@ def build_brand():
 
 <section class="section section--ink" aria-labelledby="names-title">
   <div class="container split">
-    <div><p class="eyebrow">Naming</p><h2 class="h2 mt-m" id="names-title">A production house, built for events.</h2></div>
+    <div><p class="eyebrow">Naming</p><h2 class="h2 mt-m" id="names-title">A production house, built for events</h2></div>
     <div>
       <ul class="chips" role="list" style="margin-top:0"><li style="background:transparent;border-color:var(--hairline-ink)">Gallant Corporate Services Ltd</li><li style="background:transparent;border-color:var(--hairline-ink)">Gallant Branding International</li><li style="background:transparent;border-color:var(--hairline-ink)">Gallant Loop Africa</li></ul>
       <p class="lead mt-m" style="max-width:none">Always write entity names in full on first use. Never abbreviate to initials in public-facing copy. The holding company is “Gallant Corporate Services”; the divisions are “Gallant Branding International” and “Gallant Loop Africa”.</p>
@@ -1488,9 +1449,9 @@ def build_404():
     main = f'''<section class="page-hero" aria-labelledby="pg-title" style="min-height:52vh">
   <div class="container">
     <p class="eyebrow">Error 404</p>
-    <h1 class="h1" id="pg-title">This page is not on the programme.</h1>
+    <h1 class="h1" id="pg-title">This page is not on the programme</h1>
     <p class="lead mt-m">The link may be old, or the page may have moved. Here is where most people want to go.</p>
-    <div class="btn-row mt-l"><a class="btn btn--primary" href="/">Go to the home page {ARROW}</a><a class="btn btn--ghost" href="/services/">Services</a><a class="btn btn--ghost" href="/contact/">Contact</a></div>
+    <div class="btn-row mt-l"><a class="btn btn--primary" href="/">Go to the home page</a><a class="btn btn--ghost" href="/services/">Services</a><a class="btn btn--ghost" href="/contact/">Contact</a></div>
   </div>
 </section>'''
     ld = ld_graph("/404.html", "Page not found | Gallant Corporate Services", "Page not found.", None)
@@ -1540,3 +1501,39 @@ def sync_csp():
 if __name__ == "__main__":
     build_home(); build_group(); build_services(); build_divisions(); build_contact(); build_brand()
     build_legal(); build_404(); build_print_redirect(); build_sitemap(); sync_csp()
+
+
+def write_sw():
+    """Offline copy: after one visit the main pages open with no connection."""
+    import hashlib
+    pages = ["/", "/services/", "/divisions/", "/group/", "/contact/"]
+    files = pages + [f"/assets/css/site.css?v={CSS_V}", f"/assets/js/site.js?v={JS_V}", f"/assets/js/gx.js?v={GX_JS_V}",
+                     "/assets/fonts/archivo-var.woff2", "/assets/brand-lion.png"]
+    h = hashlib.sha256("".join(files).encode())
+    for p in pages:
+        h.update(open(os.path.join(ROOT, p.strip("/"), "index.html"), "rb").read())
+    with open(os.path.join(ROOT, "sw.js"), "w", encoding="utf-8") as f:
+        f.write("""/* Written by tools/build.py. Network first, saved copy when there is no connection. */
+var CACHE = 'gallant-%s';
+var FILES = %s;
+self.addEventListener('install', function (e) {
+  e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(FILES); }).then(function () { return self.skipWaiting(); }));
+});
+self.addEventListener('activate', function (e) {
+  e.waitUntil(caches.keys().then(function (ks) { return Promise.all(ks.filter(function (k) { return k !== CACHE; }).map(function (k) { return caches.delete(k); })); }).then(function () { return self.clients.claim(); }));
+});
+self.addEventListener('fetch', function (e) {
+  var r = e.request;
+  if (r.method !== 'GET' || new URL(r.url).origin !== location.origin) return;
+  e.respondWith(fetch(r).then(function (res) {
+    if (res.ok) { var copy = res.clone(); e.waitUntil(caches.open(CACHE).then(function (c) { return c.put(r, copy); })); }
+    return res;
+  }).catch(function () {
+    return caches.match(r, { ignoreSearch: r.mode === 'navigate' }).then(function (m) { return m || (r.mode === 'navigate' ? caches.match('/') : Response.error()); });
+  }));
+});
+""" % (h.hexdigest()[:10], json.dumps(files)))
+    print("wrote sw.js")
+
+
+write_sw()

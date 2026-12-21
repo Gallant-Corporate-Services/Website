@@ -116,7 +116,7 @@
     gl.uniform3fv(U.uCol, col);
     gl.uniform1f(U.uInk, host.hasAttribute('data-cloth-ink') ? 1 : 0);
     gl.uniform1f(U.uHasImg, 0); gl.uniform2f(U.uImgSz, 1, 1);
-    var imgSrc = host.getAttribute('data-cloth-img');
+    var imgSrc = ((window.innerWidth <= 860 && host.getAttribute('data-cloth-img-sm')) || host.getAttribute('data-cloth-img'));
     if (imgSrc) {
       var im = new Image(); im.decoding = 'async';
       im.onload = function () {
@@ -213,15 +213,22 @@
     var live = root.querySelector('[data-deck-live]');
     var index = root.querySelectorAll('[data-deck-go]');
     root.classList.add('is-deck');
-    function layout(skipTop) {
+    /* the keyboard reaches only the side of the top card that is showing */
+    function reach(c, isTop) {
+      var back = c.classList.contains('is-flipped');
+      c.querySelectorAll('.gx-card__front').forEach(function (a) { a.tabIndex = isTop && !back ? 0 : -1; });
+      c.querySelectorAll('.gx-card__back a,.gx-card__back button').forEach(function (a) { a.tabIndex = isTop && back ? 0 : -1; });
+    }
+    function layout() {
       order.forEach(function (ci, depth) {
         var c = cards[ci];
-        c.style.zIndex = String(n - depth);
+        var flying = c.classList.contains('is-flying');
+        c.style.zIndex = String(flying ? n + 1 : n - depth);
         c.classList.toggle('is-top', depth === 0);
         c.setAttribute('aria-hidden', depth === 0 ? 'false' : 'true');
-        c.querySelectorAll('a,button').forEach(function (a) { a.tabIndex = depth === 0 ? 0 : -1; });
         if (depth !== 0) c.classList.remove('is-flipped');
-        if (skipTop && depth === 0) return;
+        reach(c, depth === 0);
+        if (flying) return;
         var d = Math.min(depth, 4);
         var fx = [0, -16, 16, -30, 30][d], fy = [0, 16, 16, 28, 28][d], rot = [0, -5, 5, -9, 9][d];
         c.style.transform = 'translate(' + fx + 'px,' + fy + 'px) rotate(' + rot + 'deg) scale(' + (1 - Math.ceil(d / 2) * .04) + ')';
@@ -239,44 +246,50 @@
       index.forEach(function (b) { b.setAttribute('aria-current', String(+b.getAttribute('data-deck-go') === top)); });
       if (live) live.textContent = cards[top].getAttribute('data-name') || '';
     }
-    function next(dir) {
+    /* The order changes at once and the leaving card flies out on its own, so fast clicks never queue or repeat a card. */
+    function settle(instant) {
+      if (instant) root.classList.add('is-instant');
+      layout();
+      if (instant) { void root.offsetWidth; root.classList.remove('is-instant'); }
+    }
+    var lastNext = 0;
+    function next(dir, instant) {
       var top = cards[order[0]];
-      top.classList.remove('is-flipped');
-      if (reduce) { if (dir > 0) order.push(order.shift()); else order.unshift(order.pop()); layout(); return; }
+      top.classList.remove('is-flipped', 'is-tilt');
+      if (dir > 0) order.push(order.shift()); else order.unshift(order.pop());
+      var now = Date.now(), rushed = now - lastNext < 400; lastNext = now;
+      if (reduce || instant || rushed) { // clicking faster than the animation: just change the card
+        cards.forEach(function (c) { clearTimeout(c._fly); c.classList.remove('is-flying'); });
+        settle(true); return;
+      }
       top.classList.add('is-flying');
-      top.style.transform = 'perspective(1200px) translate(' + (dir * 70) + '%, -6%) rotateY(' + (dir * 80) + 'deg) rotateZ(' + (dir * 12) + 'deg)';
-      setTimeout(function () {
-        top.classList.remove('is-flying');
-        if (dir > 0) order.push(order.shift()); else order.unshift(order.pop());
-        layout(); land();
-      }, 300);
+      top.style.transform = 'perspective(1200px) translate(' + (dir * 70) + '%, -4%) rotateY(' + (dir * 40) + 'deg) rotateZ(' + (dir * 10) + 'deg)';
+      layout();
+      clearTimeout(top._fly);
+      top._fly = setTimeout(function () { top.classList.remove('is-flying'); layout(); }, 240);
     }
-    function land() {
-      var c = cards[order[0]]; if (reduce) return;
-      c.classList.remove('is-landing'); void c.offsetWidth; c.classList.add('is-landing');
-      setTimeout(function () { c.classList.remove('is-landing'); }, 700);
-    }
-    function goTo(ci) { if (ci === order[0]) return; while (order[0] !== ci) order.push(order.shift()); layout(); land(); }
-    root.querySelector('[data-deck-next]').addEventListener('click', function () { next(1); });
-    root.querySelector('[data-deck-prev]').addEventListener('click', function () { next(-1); });
-    index.forEach(function (b) { b.addEventListener('click', function (e) { e.preventDefault(); goTo(+b.getAttribute('data-deck-go')); }); });
+    function goTo(ci, instant) { if (ci === order[0]) return; cards[order[0]].classList.remove('is-tilt'); while (order[0] !== ci) order.push(order.shift()); settle(reduce || instant); }
+    root.querySelector('[data-deck-next]').addEventListener('click', function (e) { next(1, e.detail === 0); });
+    root.querySelector('[data-deck-prev]').addEventListener('click', function (e) { next(-1, e.detail === 0); });
+    index.forEach(function (b) { b.addEventListener('click', function (e) { e.preventDefault(); goTo(+b.getAttribute('data-deck-go'), e.detail === 0); }); });
     root.addEventListener('keydown', function (e) {
       if (e.target.closest('input,textarea')) return;
-      if (e.key === 'ArrowRight') { e.preventDefault(); next(1); }
-      if (e.key === 'ArrowLeft') { e.preventDefault(); next(-1); }
+      if (e.key === 'ArrowRight') { e.preventDefault(); next(1, true); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); next(-1, true); }
     });
     cards.forEach(function (c) {
       var flip = c.querySelector('[data-flip]');
       c.querySelectorAll('[data-flip]').forEach(function (f) {
-        f.addEventListener('click', function (e) { if (moved) { e.preventDefault(); return; } c.classList.toggle('is-flipped'); f.setAttribute('aria-pressed', String(c.classList.contains('is-flipped'))); });
+        f.addEventListener('click', function (e) { if (moved) { e.preventDefault(); return; } c.classList.toggle('is-flipped'); reach(c, true); if (e.detail === 0) c.querySelector(c.classList.contains('is-flipped') ? '.gx-card__ask' : '.gx-card__front').focus(); f.setAttribute('aria-pressed', String(c.classList.contains('is-flipped'))); });
       });
     });
     /* drag the top card */
-    var sx = 0, sy = 0, dx = 0, dy = 0, dragging = false, moved = false, pid = null, el = null;
+    var sx = 0, sy = 0, dx = 0, dy = 0, dragging = false, moved = false, pid = null, el = null, t0 = 0;
     stack.addEventListener('pointerdown', function (e) {
+      if (dragging) return; // ignore a second finger
       var c = e.target.closest('.gx-card');
       if (!c || !c.classList.contains('is-top') || e.target.closest('a')) return;
-      el = c; dragging = true; moved = false; sx = e.clientX; sy = e.clientY; dx = dy = 0; pid = e.pointerId;
+      el = c; dragging = true; moved = false; sx = e.clientX; sy = e.clientY; dx = dy = 0; t0 = e.timeStamp; pid = e.pointerId;
       el.classList.add('is-drag');
     });
     window.addEventListener('pointermove', function (e) {
@@ -285,17 +298,18 @@
       if (!moved && Math.abs(dx) > 6 && Math.abs(dx) > Math.abs(dy)) { moved = true; try { el.setPointerCapture(pid); } catch (er) {} }
       if (moved) el.style.transform = 'perspective(1200px) translate(' + dx + 'px,' + (dy * .2) + 'px) rotateY(' + Math.max(-40, Math.min(40, dx * .14)) + 'deg) rotateZ(' + (dx * .045) + 'deg)';
     }, { passive: true });
-    function end() {
-      if (!dragging) return; dragging = false;
+    function end(e) {
+      if (!dragging || e.pointerId !== pid) return; dragging = false;
       el.classList.remove('is-drag');
-      if (moved && Math.abs(dx) > Math.min(110, stack.offsetWidth * .28)) next(dx > 0 ? 1 : -1);
+      var flick = Math.abs(dx) > 24 && Math.abs(dx) / Math.max(1, e.timeStamp - t0) > .2; // a quick flick is enough
+      if (moved && e.type !== 'pointercancel' && (flick || Math.abs(dx) > Math.min(64, stack.offsetWidth * .2))) next(dx > 0 ? 1 : -1);
       else layout();
       setTimeout(function () { moved = false; }, 30);
     }
     window.addEventListener('pointerup', end); window.addEventListener('pointercancel', end);
     stack.addEventListener('touchmove', function (e) { if (moved) e.preventDefault(); }, { passive: false });
     /* the top card tilts toward the pointer, like a card held in the hand */
-    if (!reduce && window.matchMedia('(hover: hover)').matches) {
+    if (!reduce && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
       stack.addEventListener('pointermove', function (e) {
         if (dragging) return;
         var c = cards[order[0]]; if (c.classList.contains('is-flying')) return;

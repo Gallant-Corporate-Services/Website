@@ -33,13 +33,13 @@
     window.matchMedia('(min-width: 861px)').addEventListener('change', function (m) { if (m.matches) setOpen(false); });
   }
 
-  /* Reveal on scroll */
+  /* The closing banner unrolls once, the first time it is seen */
   doc.classList.add('js-ready');
-  var items = document.querySelectorAll('[data-reveal]');
+  var items = document.querySelectorAll('[data-unfurl]');
   if ('IntersectionObserver' in window && !reduce) {
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add('is-in'); io.unobserve(en.target); } });
-    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+    }, { threshold: 0.2 });
     items.forEach(function (el) { io.observe(el); });
   } else {
     items.forEach(function (el) { el.classList.add('is-in'); });
@@ -115,6 +115,29 @@
     }, { passive: true });
   }
 
+  /* Stat cards count up once, the first time they are seen. The real figure is always in the page. */
+  var nums = document.querySelectorAll('[data-count]');
+  if (nums.length && 'IntersectionObserver' in window && !reduce) {
+    var show = function (el) { el.textContent = el.getAttribute('data-count'); };
+    var countUp = function (el) {
+      var full = el.getAttribute('data-count'), m = full.match(/[\d.,]+/), raw = m[0].replace(/,/g, '');
+      var dec = (raw.split('.')[1] || '').length, end = parseFloat(raw), t0 = 0;
+      var step = function (t) {
+        if (!t0) t0 = t;
+        var p = Math.min(1, (t - t0) / 1400), v = end * (1 - Math.pow(1 - p, 4));
+        el.textContent = p < 1 ? full.replace(m[0], v.toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec })) : full;
+        if (p < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    };
+    var no = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { no.unobserve(e.target); countUp(e.target); } }); }, { threshold: 0.6 });
+    nums.forEach(function (n) { n.setAttribute('data-count', n.textContent); n.textContent = n.textContent.replace(/[\d.,]+/, '0'); no.observe(n); });
+    window.addEventListener('beforeprint', function () { nums.forEach(function (n) { no.unobserve(n); show(n); }); });
+  }
+
+  /* Offline copy, saved after the page has finished loading */
+  if ('serviceWorker' in navigator) window.addEventListener('load', function () { navigator.serviceWorker.register('/sw.js').catch(function () {}); });
+
   /* Year */
   document.querySelectorAll('[data-year]').forEach(function (el) { el.textContent = String(new Date().getFullYear()); });
 
@@ -129,9 +152,7 @@
     var svc = params.get('service');
     var select = form.querySelector('#f-service');
     if (svc && select) {
-      var found = false;
-      Array.prototype.forEach.call(select.options, function (o) { if (o.value === svc || o.textContent === svc) { o.selected = true; found = true; } });
-      if (!found) { var o = new Option(svc, svc, true, true); select.add(o, 0); }
+      Array.prototype.forEach.call(select.options, function (o) { if (o.value === svc || o.textContent === svc) o.selected = true; });
     }
 
     var status = form.querySelector('.form-status');
@@ -145,6 +166,8 @@
       input.setAttribute('aria-invalid', msg ? 'true' : 'false');
       if (err) err.textContent = msg || '';
     };
+    var today = function () { var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+    form.querySelector('#f-date').min = today();
     var validate = function () {
       var firstBad = null;
       form.querySelectorAll('[required]').forEach(function (input) {
@@ -155,6 +178,10 @@
         fieldError(input, msg);
         if (msg && !firstBad) firstBad = input;
       });
+      var day = form.querySelector('#f-date');
+      var late = day.value && day.value < today();
+      fieldError(day, late ? 'Choose today or a later date.' : '');
+      if (late && !firstBad) firstBad = day;
       return firstBad;
     };
     form.querySelectorAll('input, select, textarea').forEach(function (el) {
