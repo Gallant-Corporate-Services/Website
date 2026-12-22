@@ -702,14 +702,14 @@ def process_block():
     tick = '<svg class="st-tick" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5l4 4 8-9"/></svg>'
 
     def cur(name, colour, style=""):
-        return f'<span class="gx-cur st-cur" style="--k:{colour};{style}"><svg viewBox="0 0 16 16"><path d="M1.5 1.5l12 4.6-5.3 2.1-2.1 5.3z"/></svg><b>{name}</b></span>'
+        return f'<span class="gx-cur st-cur" style="--k:{colour};{style}"><svg viewBox="0 0 16 16"><path d="M1.5 1.5l12 4.6-5.3 2.1-2.1 5.3z"/></svg><span class="gx-cur__n">{name}</span></span>'
     art = [
         # the brief, with the thing that matters selected
         f'<div class="st-doc"><p>Your brief</p><i style="--w:92%"></i><i style="--w:78%"></i><span class="st-pick">What success looks like<em></em><em></em><em></em><em></em></span><i style="--w:86%"></i><i style="--w:54%"></i>{cur("Planner", "#5b4ff0", "left:62%;top:64%")}</div>',
         # the design, circled
-        f'<div class="st-shirt"><img src="/assets/img/svc/photo-5-360.webp" alt="" width="{SVC_DIM[4][0]}" height="{SVC_DIM[4][1]}" loading="lazy" decoding="async"><svg viewBox="0 0 400 130" preserveAspectRatio="none"><path pathLength="1" d="M386 52C372 12 268 3 186 6 88 9 8 28 8 68c0 42 100 56 196 55 104-1 190-22 189-62C392 26 300 8 214 12"/></svg><b>Your logo</b></div>',
+        f'<div class="st-shirt"><img src="/assets/img/svc/photo-5-360.webp" alt="White T-shirt with a space for your logo" width="{SVC_DIM[4][0]}" height="{SVC_DIM[4][1]}" loading="lazy" decoding="async"><svg viewBox="0 0 400 130" preserveAspectRatio="none"><path pathLength="1" d="M386 52C372 12 268 3 186 6 88 9 8 28 8 68c0 42 100 56 196 55 104-1 190-22 189-62C392 26 300 8 214 12"/></svg><span class="st-shirt__t">Your logo</span></div>',
         # the road between the offices
-        f'<div class="st-road"><svg viewBox="0 0 400 350" fill="none"><path class="st-road__base" d="M330 262C250 268 226 214 262 176c40-42 8-92-58-80C146 106 118 84 92 40"/><path class="st-road__go" pathLength="1" d="M330 262C250 268 226 214 262 176c40-42 8-92-58-80C146 106 118 84 92 40"/><circle cx="330" cy="262" r="9"/><circle cx="92" cy="40" r="9"/></svg>{cur("Nairobi", "#5b4ff0", "left:80%;top:77%")}{cur("Juba", "#c4531c", "left:26%;top:12%")}</div>',
+        f'<div class="st-road"><svg viewBox="0 0 400 350" fill="none"><path class="st-road__base" d="M330 262C250 268 226 214 262 176c40-42 8-92-58-80C146 106 118 84 92 40"/><path class="st-road__go" pathLength="1" d="M330 262C250 268 226 214 262 176c40-42 8-92-58-80C146 106 118 84 92 40"/><circle cx="330" cy="262" r="9"/><circle cx="92" cy="40" r="9"/></svg>{cur("Nairobi", "#1c1b19", "left:80%;top:77%")}{cur("Juba", "#c4531c", "left:26%;top:12%")}</div>',
         # the day itself
         "<div class=\"st-sheet\"><p>On the day</p>" + "".join(f'<span style="--i:{i}"><em>{t}</em>{w}{tick}</span>' for i, (t, w) in enumerate([("06:00", "Build"), ("08:00", "Doors"), ("09:00", "Opening"), ("17:30", "Breakdown")])) + "</div>",
         # the file you can hand over
@@ -781,7 +781,7 @@ def m(kind, text):
 
 
 def names(text, *who):
-    cur = "".join(f'<span class="gx-cur" aria-hidden="true" style="{st}"><svg viewBox="0 0 16 16"><path d="M1.5 1.5l12 4.6-5.3 2.1-2.1 5.3z"/></svg><b data-n="{n}"></b></span>' for n, st in who)
+    cur = "".join(f'<span class="gx-cur" aria-hidden="true" style="{st}"><svg viewBox="0 0 16 16"><path d="M1.5 1.5l12 4.6-5.3 2.1-2.1 5.3z"/></svg><span class="gx-cur__n" data-n="{n}"></span></span>' for n, st in who)
     return f'<span class="gx-m gx-m--names">{text}{cur}</span>'
 
 
@@ -795,7 +795,7 @@ def header(active):
 <header class="gx-head">
   <div class="gx-head__bar">
     <a class="gx-brand" href="/" aria-label="Gallant, home">{LION}<span>Gallant</span></a>
-    <nav class="gx-nav" aria-label="Main"><ul role="list">{links}</ul></nav>
+    <nav class="gx-nav" aria-label="Main" data-glide><ul role="list">{links}</ul></nav>
     <div class="gx-head__end">
       <a class="gx-head__tel" href="tel:{PHONE_KE_TEL}" aria-label="Call Gallant on {PHONE_KE}">{icon("phone")}</a>
       <a class="gx-head__go" href="/contact/">Get a proposal</a>
@@ -844,50 +844,14 @@ def _ring_arcs(cx, cy, rx, ry, a0, a1, rnd, gaps=True):
     return "".join("M" + " L".join(f"{x:.1f} {y:.1f}" for x, y in s) for s in out)
 
 
-def _pond():
-    import random as _r
-    rnd = _r.Random(11)
-    data = _json.load(open(os.path.join(ROOT, "tools", "gx_bubble.json")))
-    gap, x = 18, 0
-    tilt = [-2.5, 1.5, -1, 2, -2, 1.2, -1.6]
-    lift = [4, -14, 6, 0, -20, 8, -6]  # negative = sunk a little deeper
-    water = 300
-    backs, lets, fronts = [], [], []
-    for i, L in enumerate(data["letters"]):
-        w, h = L["w"], L["h"]
-        cx = x + w / 2
-        top = water - h + 26 - lift[i]  # each letter stands a little in the water
-        lets.append(f'<g class="gx-lt" style="--i:{i};--r:{tilt[i]}deg"><g transform="translate({x:.1f} {top:.1f})"><path d="{L["d"]}"/></g></g>')
-        rings_b, rings_f = "", ""
-        for k, (ex, ey) in enumerate([(2, 13), (16, 21), (32, 29)]):
-            rx = w / 2 + ex + rnd.uniform(-4, 6)
-            cy = water + 2 + k * 3 + rnd.uniform(-1.5, 1.5)
-            if k == 2:
-                a0 = rnd.choice([20, 35, 60]); a1 = a0 + rnd.choice([70, 95, 120])
-            elif k == 1 and rnd.random() < .5:
-                a0, a1 = 10, 170
-            else:
-                a0, a1 = -10, 190
-            rings_f += f'<path class="gx-rr gx-rr--{k}" d="{_ring_arcs(cx + rnd.uniform(-6, 6), cy, rx, ey, a0, a1, rnd)}"/>'
-            if k < 2:
-                rings_b += f'<path class="gx-rr gx-rr--{k}" d="{_ring_arcs(cx, cy, rx, ey, 190, 350, rnd)}"/>'
-        o = f"transform-origin:{cx:.0f}px {water + 6}px;--i:{i}"
-        backs.append(f'<g class="gx-rg" style="{o}">{rings_b}</g>')
-        fronts.append(f'<g class="gx-rg" style="{o}">{rings_f}</g>')
-        x += w + gap
-    total = x - gap
-    return f'''<div class="gx-pond" data-pond aria-hidden="true">
-  <svg viewBox="-70 30 {total + 140:.0f} 320" data-water="{water + 6}" preserveAspectRatio="xMidYMid meet" focusable="false">
-    <defs><clipPath id="gx-above" clipPathUnits="userSpaceOnUse"><rect x="-300" y="-300" width="{total + 600:.0f}" height="{water + 300 + 4}"/></clipPath></defs>
-    <g class="gx-rbk">{"".join(backs)}</g>
-    <g class="gx-lts" clip-path="url(#gx-above)">{"".join(lets)}</g>
-    <g class="gx-rft">{"".join(fronts)}</g>
-    <g data-ripples class="gx-rings"></g>
-  </svg>
-</div>'''
+ENV = {"inside": 960, "flap": 600, "open": 600, "front": 960, "twine": 960}
 
 
-# One call to action per page: same stitched banner, words for that page
+def env_img(k, lazy=True):
+    """One sheet of the paper envelope. All of it is drawn by us, see assets/img/svc/CREDITS.md."""
+    return f'<img class="env__{k}" src="/assets/img/post-{k}.webp" alt="" width="1400" height="{ENV[k]}" loading="lazy" decoding="async">'
+
+
 CTA = {
     "/": ("Got a date? We&rsquo;ll bring the plan", "Send the date and a rough budget. You get a costed plan, usually within two working days.", "Get a proposal"),
     "/services/": ("One service or all eight? Tell us which", "Pick the workstreams you need and we price each one, with what&rsquo;s included.", "Ask for a quote"),
@@ -901,33 +865,38 @@ CTA_DEFAULT = ("Planning something? Let&rsquo;s talk", "Send the date and a roug
 def _note(path):
     h, ptxt, go = CTA.get(path, CTA_DEFAULT)
     href = f"mailto:{EMAIL}" if path == "/contact/" else "/contact/"
-    return (f'<section class="gx-cta" data-rise>\n'
-            f'    <h2 class="gx-cta__h">{h}</h2>\n'
-            f'    <p class="gx-cta__p">{ptxt}</p>\n'
-            f'    <a class="gx-cta__go" href="{href}">{go}</a>\n'
-            f'    <a class="gx-cta__tel" href="tel:{PHONE_KE_TEL}">or call {PHONE_KE}</a>\n'
-            f'  </section>')
+    return f'''<section class="gx-cta fin__cta" aria-labelledby="cta-title">
+      <h2 class="gx-cta__h" id="cta-title">{h}</h2>
+      <p class="gx-cta__p">{ptxt}</p>
+      <p class="fin__go"><a class="gx-cta__go" href="{href}">{go}</a><a class="gx-cta__tel" href="tel:{PHONE_KE_TEL}">{PHONE_KE}</a></p>
+    </section>'''
 
 
 def footer(path=""):
     return f'''<footer class="site-footer gx-foot">
-  {_note(path)}
-  {_pond()}
-  <nav class="gx-foot__row" id="site-links" aria-label="Footer">
-    <ul class="gx-foot__big" role="list">
-      <li><a href="/services/">Services</a></li>
-      <li><a href="/group/">About</a></li>
-      <li><a href="/contact/">Contact</a></li>
-    </ul>
-    <ul class="gx-foot__small" role="list">
-      <li><a href="mailto:{EMAIL}">{EMAIL}</a></li>
-      <li><a href="/privacy/">Privacy policy</a></li>
-      <li><a href="/terms/">Terms</a></li>
-      <li><a href="/cookies/">Cookies</a></li>
-    </ul>
-    <ul class="gx-foot__small" role="list">{"".join(f'<li><a href="{u}" rel="noopener me" target="_blank">{l.replace("Gallant on ", "")}<span class="visually-hidden"> (opens in a new tab)</span></a></li>' for u, i, l in SOCIALS)}</ul>
-  </nav>
-  <p class="gx-foot__legal">&copy; <span data-year>2026</span> Gallant Corporate Services Ltd &middot; 519 Embassy House, Nairobi</p>
+  <div class="fin">
+    {_note(path)}
+    <div class="fin__top">
+      <div class="fin__talk">
+        <a class="fin__mail" href="mailto:{EMAIL}">{EMAIL}</a>
+        <p><a href="tel:{PHONE_KE_TEL}">{PHONE_KE}</a><a href="/contact/#offices-title">Nairobi and Juba</a></p>
+      </div>
+      <nav class="fin__nav" id="site-links" aria-label="Footer">
+        <ul role="list">
+          <li><a href="/services/">Services</a></li>
+          <li><a href="/divisions/">Divisions</a></li>
+          <li><a href="/group/">About</a></li>
+          <li><a href="/contact/">Contact</a></li>
+        </ul>
+        <ul role="list">{"".join(f'<li><a href="{u}" rel="noopener me" target="_blank">{l.replace("Gallant on ", "")}<span class="visually-hidden"> (opens in a new tab)</span></a></li>' for u, i, l in SOCIALS)}</ul>
+      </nav>
+    </div>
+    <div class="fin__word" data-word aria-hidden="true"><p>{"".join(f'<span style="--i:{i}"><b>{c}</b></span>' for i, c in enumerate("Gallant"))}</p><span class="gx-cur fin__cur" style="--k:#c9285f"><svg viewBox="0 0 16 16"><path d="M1.5 1.5l12 4.6-5.3 2.1-2.1 5.3z"/></svg><span class="gx-cur__n">See you there</span></span></div>
+    <div class="fin__legal">
+      <p>&copy; <span data-year>2026</span> Gallant Corporate Services Ltd</p>
+      <ul role="list"><li><a href="/privacy/">Privacy</a></li><li><a href="/terms/">Terms</a></li><li><a href="/cookies/">Cookies</a></li></ul>
+    </div>
+  </div>
 </footer>
 <script src="/assets/js/site.js?v={JS_V}" defer></script>
 <script src="/assets/js/gx.js?v={GX_JS_V}" defer></script>
@@ -966,6 +935,8 @@ def photo(n, sizes, lazy=True):
             f'width="{w}" height="{h}"{" loading=" + chr(34) + "lazy" + chr(34) if lazy else ""} decoding="async">')
 
 
+SVC_WORD = ["Strategy", "Conferences", "Activations", "Logistics", "Branding", "Sustainability", "Suppliers", "Reporting"]
+
 SUITS = {  # drawn, so no phone swaps them for emoji
     "heart": "M10 17.6C4.2 13.3 1.8 10.2 1.8 7a4.2 4.2 0 0 1 8.2-1.5A4.2 4.2 0 0 1 18.2 7c0 3.2-2.4 6.3-8.2 10.6z",
     "spade": "M10 1.6c4.6 4.2 8 6.7 8 10.1a3.7 3.7 0 0 1-6.7 2.2c.2 2 .9 3.4 2.2 4.5h-7c1.3-1.1 2-2.5 2.2-4.5A3.7 3.7 0 0 1 2 11.7C2 8.3 5.4 5.8 10 1.6z",
@@ -987,7 +958,7 @@ def deck(uid="deck"):
         if vid:
             media += f'<video muted loop playsinline preload="none" poster="{art}" data-src="{vid}" aria-hidden="true"></video>'
         suit = ("spade", "heart", "club", "diamond")[i % 4]
-        pip = f'<b>{"A" if i == 0 else i + 1}</b><svg viewBox="0 0 20 20"><path d="{SUITS[suit]}"/></svg>'
+        pip = f'<span class="gx-card__rank">{"A" if i == 0 else i + 1}</span><svg viewBox="0 0 20 20"><path d="{SUITS[suit]}"/></svg>'
         cards += f'''<li class="gx-card gx-card--{suit}{" gx-card--photo" if is_photo else ""}" data-name="{n} {name}">
   <div class="gx-card__in">
     <button class="gx-card__face gx-card__front" type="button" data-flip aria-pressed="false" aria-label="{name}: see what's included">
@@ -1001,7 +972,7 @@ def deck(uid="deck"):
     <div class="gx-card__face gx-card__back">
       <p class="gx-card__name">{name}</p>
       <ul role="list">{lis}</ul>
-      <div class="gx-card__row"><a class="gx-card__ask" href="/contact/?service={q}">Ask about this</a><button class="gx-card__flip" type="button" data-flip aria-pressed="true">Back</button></div>
+      <div class="gx-card__row"><a class="gx-card__ask" rel="nofollow" href="/contact/?service={q}">Ask about {SVC_WORD[i].lower()}</a><button class="gx-card__flip" type="button" data-flip aria-pressed="true">Back</button></div>
       <span class="gx-card__cover" aria-hidden="true"></span>
     </div>
   </div>
@@ -1038,6 +1009,25 @@ def company_cards():
 
 
 # =========================================================================== PAGES
+def tiles(items):
+    """Reasons as coloured tiles, each with a small working scene. items: (scene, title, text)"""
+    tick = '<svg class="st-tick" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5l4 4 8-9"/></svg>'
+
+    def cur(name, colour, style):
+        return f'<span class="gx-cur st-cur" style="--k:{colour};{style}"><svg viewBox="0 0 16 16"><path d="M1.5 1.5l12 4.6-5.3 2.1-2.1 5.3z"/></svg><span class="gx-cur__n">{name}</span></span>'
+    sheet = lambda rows: '<div class="st-sheet">' + "".join(f'<span style="--i:{i}">{w}{tick}</span>' for i, w in enumerate(rows)) + "</div>"
+    art = {
+        "roof": '<div class="bt-roof"><svg viewBox="0 0 240 90" fill="none"><path pathLength="1" d="M8 82 120 12 232 82" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg><p><span style="--i:0">Plan</span><span style="--i:1">Make</span><span style="--i:2">Recover</span></p></div>',
+        "sheet": sheet(["Budget approved", "Payments tracked", "Closeout signed"]),
+        "loop": '<div class="bt-loop"><svg viewBox="0 0 200 200" fill="none"><path pathLength="1" d="M100 18a82 82 0 1 1-58 24" stroke="currentColor" stroke-width="9" stroke-linecap="round"/><path d="M62 30 40 42l4 26" stroke="currentColor" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg><p>Banner<br>to bag</p></div>',
+        "both": '<div class="bt-both"><span style="--i:0">Government summit</span><span style="--i:1">Corporate launch</span></div>',
+        "road": f'<div class="st-road"><svg viewBox="0 0 400 230" fill="none"><path class="st-road__base" d="M340 176C262 190 236 134 262 104c34-38-6-70-66-50-52 18-84 0-108-22"/><path class="st-road__go" pathLength="1" d="M340 176C262 190 236 134 262 104c34-38-6-70-66-50-52 18-84 0-108-22"/><circle cx="340" cy="176" r="9"/><circle cx="88" cy="32" r="9"/></svg>{cur("Nairobi", "#1c1b19", "left:78%;top:78%")}{cur("Juba", "#c2255a", "left:25%;top:17%")}</div>',
+        "press": f'<div class="bt-press"><span>YOUR LOGO</span>{cur("Our own floor", "#c22d7e", "left:56%;top:66%")}</div>',
+    }
+    return f'<ul class="bts bts--{len(items)}" role="list">' + "".join(
+        f'<li class="bt bt--{k}"><div class="bt__art" aria-hidden="true">{art[k]}</div><h3 class="bt__t">{t}</h3><p class="bt__d">{d}</p></li>' for k, t, d in items) + "</ul>"
+
+
 def build_home():
     svc = "".join(
         f'<li><span class="svc-list__num">{i + 1:02d}</span><span class="svc-list__name"><a class="svc-list__link" href="/services/#{s[0]}">{s[1]}</a>'
@@ -1045,14 +1035,13 @@ def build_home():
         f'<span class="svc-list__desc">{s[2]}</span><span class="svc-list__arrow" aria-hidden="true">{ARROW}</span></li>'
         for i, s in enumerate(SVC_H))
     reasons = [
-        ("One contract instead of many", "One scope, one invoice trail and one team answerable for the day. Fewer handovers mean fewer things that can slip."),
-        ("Branding made on our own floor", "Signage, apparel and print come off our production floor at 56 Nanyuki Road, so a late design change doesn't wait on an outside printer."),
-        ("Paperwork that passes review", "Budgets tracked, suppliers reconciled and closeout documents ready for whoever signs off. Built for public procurement."),
-        ("ESG results you can report", "Gallant Loop Africa recovers banners, lanyards and fabric after the event and remakes them, with outcomes you can put in a report."),
+        ("roof", "One contract instead of many", "One scope, one invoice trail and one team answerable for the day. Fewer handovers mean fewer things that can slip."),
+        ("press", "Branding made on our own floor", "Signage, apparel and print come off our production floor at 56 Nanyuki Road, so a late design change doesn't wait on an outside printer."),
+        ("sheet", "Paperwork that passes review", "Budgets tracked, suppliers reconciled and closeout documents ready for whoever signs off. Built for public procurement."),
+        ("loop", "ESG results you can report", "Gallant Loop Africa recovers banners, lanyards and fabric after the event and remakes them, with outcomes you can put in a report."),
     ]
-    feats = "".join(f'<li><div><h3 class="h4">{t}</h3><p>{d}</p></div></li>' for i, (t, d) in enumerate(reasons))
     main = f'''<section class="gx-hero" aria-labelledby="hero-title" data-hero>
-  <h1 class="gx-hero__h" id="hero-title"><span class="gx-l"><span class="gx-t" style="--d:3">Great</span> <span class="gx-t" style="--d:1">events</span></span> <span class="gx-l"><span class="gx-t" style="--d:2">are</span> <span class="gx-chip" aria-hidden="true"><img class="is-on" src="/assets/img/chip-planning.webp" alt="" width="432" height="240" data-chip="planning"><img src="/assets/img/chip-delivery.webp" alt="" width="432" height="240" data-chip="delivery" loading="lazy"><img src="/assets/img/chip-branding.webp" alt="" width="432" height="240" data-chip="branding" loading="lazy"><img src="/assets/img/chip-teamwork.webp" alt="" width="432" height="240" data-chip="teamwork" loading="lazy"></span> <span class="gx-t" style="--d:0">built</span> <span class="gx-t" style="--d:3">on</span></span> <span class="gx-l"><span class="gx-t" style="--d:1">great</span> <span class="gx-slot" data-slot><span class="gx-w gx-w--planning is-on">planning</span></span></span></h1>
+  <h1 class="gx-hero__h" id="hero-title"><span class="gx-l"><span class="gx-t" style="--d:3">Great</span> <span class="gx-t" style="--d:1">events</span></span> <span class="gx-l"><span class="gx-t" style="--d:2">are</span> <span class="gx-chip" aria-hidden="true"><img class="is-on" src="/assets/img/chip-planning-216.webp" srcset="/assets/img/chip-planning-216.webp 216w, /assets/img/chip-planning.webp 432w" sizes="(max-width: 860px) 62px, 200px" alt="Bright conference hall set with round tables" width="432" height="240" data-chip="planning"><img src="/assets/img/chip-delivery-216.webp" srcset="/assets/img/chip-delivery-216.webp 216w, /assets/img/chip-delivery.webp 432w" sizes="(max-width: 860px) 62px, 200px" alt="Ballroom laid out for a gala dinner" width="432" height="240" data-chip="delivery" loading="lazy"><img src="/assets/img/chip-branding-216.webp" srcset="/assets/img/chip-branding-216.webp 216w, /assets/img/chip-branding.webp 432w" sizes="(max-width: 860px) 62px, 200px" alt="Plain white T-shirt ready for branding" width="432" height="240" data-chip="branding" loading="lazy"><img src="/assets/img/chip-teamwork-216.webp" srcset="/assets/img/chip-teamwork-216.webp 216w, /assets/img/chip-teamwork.webp 432w" sizes="(max-width: 860px) 62px, 200px" alt="Two people shaking hands" width="432" height="240" data-chip="teamwork" loading="lazy"></span> <span class="gx-t" style="--d:0">built</span> <span class="gx-t" style="--d:3">on</span></span> <span class="gx-l"><span class="gx-t" style="--d:1">great</span> <span class="gx-slot" data-slot><span class="gx-w gx-w--planning is-on">planning</span></span></span></h1>
   <a class="gx-hero__go" href="/contact/">Get a proposal</a>
   <ul class="gx-hero__links" role="list">
     <li><a class="is-now" data-for="planning" href="/services/#svc-1">Planning {ARROW}</a></li>
@@ -1120,13 +1109,9 @@ def build_home():
 </section>
 
 <section class="section" aria-labelledby="why-title">
-  <div class="container split">
-    <div>
-      <h2 class="h2" id="why-title">What you get from {m("ring", "one contract")}</h2>
-      <p class="lead mt-m">The same disciplined delivery for a government convening or a corporate launch, and fewer moving parts for you to manage.</p>
-      <div class="btn-row mt-l"><a class="gx-pill" href="/contact/">Brief us on your event</a></div>
-    </div>
-    <ul class="features" role="list" style="grid-template-columns:1fr">{feats}</ul>
+  <div class="container">
+    <h2 class="h2 bts__h" id="why-title">What you get from {m("ring", "one contract")}</h2>
+    {tiles(reasons)}
   </div>
 </section>
 
@@ -1157,18 +1142,16 @@ def build_group():
         f'<li class="cap cap--{ks[0]}" data-by="{" ".join(ks)}"><span class="cap__n">{n}</span><i aria-hidden="true"></i><span class="visually-hidden">, {owner(ks)}</span></li>'
         for n, ks in rows)
     who = "".join(f'<label class="pick pick--{k}"><input type="radio" name="who" value="{k}"{" checked" if k == "all" else ""}><span>{"<i></i>" if k != "all" else ""}{t}</span></label>'
-                  for k, t in (("all", "Everyone"), ("gcs", "Corporate Services"), ("gbi", "Branding International"), ("gla", "Loop Africa")))
+                  for k, t in (("all", "All three"), ("gcs", "Corporate Services"), ("gbi", "Branding International"), ("gla", "Loop Africa")))
     reasons = [
-        ("The one-roof advantage", "Event management, in-house manufacturing and sustainability combined, reducing supply-chain risk and giving clients a single point of accountability."),
-        ("Procurement and compliance ready", "Structured for public procurement, with budgeting, payment tracking and audit-ready closeout documentation on every project."),
-        ("A measurable sustainable edge", "Gallant Loop Africa provides reportable ESG outcomes for clients and donors seeking green event solutions."),
-        ("Public and corporate fluency", "Equally at home inside a government convening or a corporate brand activation, with the same disciplined delivery either way."),
-        ("Regional delivery capability", "Headquartered in Nairobi, with delivery experience extending into South Sudan and across East Africa."),
+        ("roof", "The one-roof advantage", "Event management, in-house manufacturing and sustainability combined, reducing supply-chain risk and giving clients a single point of accountability."),
+        ("sheet", "Procurement and compliance ready", "Structured for public procurement, with budgeting, payment tracking and audit-ready closeout documentation on every project."),
+        ("loop", "A measurable sustainable edge", "Gallant Loop Africa provides reportable ESG outcomes for clients and donors seeking green event solutions."),
+        ("both", "Public and corporate fluency", "Equally at home inside a government convening or a corporate brand activation, with the same disciplined delivery either way."),
+        ("road", "Regional delivery capability", "Headquartered in Nairobi, with delivery experience extending into South Sudan and across East Africa."),
     ]
-    feats = "".join(f'<li><div><h3 class="h4">{t}</h3><p>{d}</p></div></li>' for i, (t, d) in enumerate(reasons))
     main = f'''<section class="page-hero" aria-labelledby="pg-title">
   <div class="container">
-    <p class="eyebrow">About Gallant</p>
     <div class="page-hero__grid">
       <h1 class="h1" id="pg-title">A single accountable partner, from first concept to {m("hl", "final report")}</h1>
       <div>
@@ -1184,37 +1167,13 @@ def build_group():
   <figure>{photo(3, "(max-width: 700px) 46vw, 400px", False)}</figure>
 </div></div>
 
-<section class="section" aria-labelledby="org-title">
+<section class="section cr-sec" aria-labelledby="org-title">
   <div class="container">
-    <div class="section-head section-head--stack">
-            <h2 class="h2" id="org-title">One holding company, two specialist divisions</h2>
-      <p class="lead mt-m">The parent runs the event. The divisions give it a manufacturing arm and a sustainability arm most agencies have to outsource. Planning, design, in-house manufacturing and on-site execution sit under one roof, so clients deal with one accountable partner from concept to closeout.</p>
-    </div>
-    <div class="org">
-      <div class="card card--edge-ink org__parent">
-        <span class="pill">Parent company</span>
-        <span class="card__logo" aria-hidden="true">{pic("/assets/brand-lion.png", "Gallant Corporate Services lion mark", h=52)}</span>
-        <h3 class="h3">Gallant Corporate Services</h3>
-        <p class="card__kicker card__kicker--ink">Event production &amp; management</p>
-        <p class="body" style="margin-inline:auto">The production entity. Coordinates planning, logistics and financial reporting across every mandate, concept to closeout.</p>
-      </div>
-      <div class="org__lines" aria-hidden="true"></div>
-      <div class="org__children">
-        <article class="card card--link card--edge-accent">
-          <span class="card__logo" aria-hidden="true">{pic("/assets/gbi-lockup.png", "Gallant Branding International logo", h=56, style="height:56px")}</span>
-          <h3 class="h3"><a class="card__link" href="/divisions/#gbi">Gallant Branding International</a></h3>
-          <p class="card__kicker">Manufacturing arm</p>
-          <p class="body">Industrial apparel, signage and corporate branding, manufactured in-house and backed by over a decade of production.</p>
-          <span class="card__foot" style="width:100%"><span>See the division {ARROW}</span></span>
-        </article>
-        <article class="card card--link card--edge-loop">
-          <span class="card__logo" aria-hidden="true">{pic("/assets/gla-lockup.png", "Gallant Loop Africa logo", h=72, style="height:72px")}</span>
-          <h3 class="h3"><a class="card__link" href="/divisions/#gla">Gallant Loop Africa</a></h3>
-          <p class="card__kicker card__kicker--loop">Circular economy</p>
-          <p class="body">Upcycles post-use branded materials into new event and corporate products, with reportable ESG outcomes.</p>
-          <span class="card__foot" style="width:100%"><span>See the division {ARROW}</span></span>
-        </article>
-      </div>
+    <h2 class="h2 cr-h" id="org-title">One holding company, two specialist divisions</h2>
+    <div class="cr" data-crayon>
+      <article class="cr__stop cr__stop--1">{pic("/assets/brand-lion.png", "Gallant Corporate Services lion mark", h=52)}<h3>Gallant Corporate Services</h3><p>The parent company. It plans the event, runs the day and answers for the budget, from concept to closeout.</p><a class="text-link" href="/divisions/#gcs">Event production</a></article>
+      <article class="cr__stop cr__stop--2">{pic("/assets/gbi-lockup.png", "Gallant Branding International logo", h=56)}<h3>Gallant Branding International</h3><p>Makes what the event needs: apparel, signage and corporate branding, on our own production floor.</p><a class="text-link" href="/divisions/#gbi">The manufacturing arm</a></article>
+      <article class="cr__stop cr__stop--3">{pic("/assets/gla-lockup.png", "Gallant Loop Africa logo", h=72)}<h3>Gallant Loop Africa</h3><p>Takes back the banners, lanyards and fabric afterwards, and remakes them for the next event.</p><a class="text-link" href="/divisions/#gla">The circular arm</a></article>
     </div>
   </div>
 </section>
@@ -1230,37 +1189,31 @@ def build_group():
     <div class="caps-box" data-caps>
       <fieldset class="picks"><legend class="visually-hidden">Show who leads what</legend>{who}</fieldset>
       <ul class="caps" role="list">{caps}</ul>
-      <p class="caps__key" aria-live="polite" data-caps-key>The dot shows who leads. Pick a company to see its part.</p>
+      <p class="caps__key" aria-live="polite" data-caps-key>The dot shows who leads.</p>
     </div>
   </div>
 </section>
 
-<section class="section section--ink" aria-labelledby="market-title">
+<section class="section" aria-labelledby="market-title">
   <div class="container">
-    <div class="section-head">
-      <div>
-        <h2 class="h2" id="market-title">At the centre of a growing events economy</h2>
-      </div>
-      <p class="lead">Kenya is one of Africa's leading destinations for meetings, incentives, conferences and exhibitions. Gallant is positioned to deliver the production these high-profile convenings demand.</p>
+    <div class="gx-head2">
+      <h2 class="h2" id="market-title">Kenya's events are {m("hl", "growing")}, and we are in the middle of it</h2>
+      <p class="lead">Kenya is one of Africa's leading destinations for meetings, conferences and exhibitions. In 2024 that looked like this.</p>
     </div>
-    <dl class="gx-nums gx-nums--4">
-      <div class="gx-num"><dt>MICE arrivals</dt><dd><span class="gx-num__n" data-count>27%</span><span class="gx-num__d">Share of Kenya's 2024 tourism arrivals</span></dd></div>
-      <div class="gx-num"><dt>International delegates</dt><dd><span class="gx-num__n" data-count>37,405</span><span class="gx-num__d">Hosted at conferences in 2024</span></dd></div>
-      <div class="gx-num"><dt>Local delegates</dt><dd><span class="gx-num__n" data-count>699K</span><span class="gx-num__d">Hosted at conferences in 2024</span></dd></div>
-      <div class="gx-num"><dt>Contribution to GDP</dt><dd><span class="gx-num__n" data-count>KSh&nbsp;1.2T</span><span class="gx-num__d">Travel and tourism, 2024</span></dd></div>
+    <dl class="mk">
+      <div class="mk__c"><dt>Local delegates hosted at conferences</dt><dd class="gx-num__n" data-count>699K</dd></div>
+      <div class="mk__c"><dt>International delegates hosted at conferences</dt><dd class="gx-num__n" data-count>37,405</dd></div>
+      <div class="mk__c"><dt>Share of tourism arrivals that came for meetings and events</dt><dd class="gx-num__n" data-count>27%</dd></div>
+      <div class="mk__c"><dt>Travel and tourism's contribution to GDP</dt><dd class="gx-num__n" data-count>KSh&nbsp;1.2T</dd></div>
     </dl>
-    <div class="note-box"><p>Policy across the region is shifting toward green certification and sustainable events, directly aligned with Gallant Loop Africa.</p></div>
-    <p class="source">Source: Tourism Research Institute (Kenya) &amp; WTTC, 2024.</p>
+    <p class="source">Source: Tourism Research Institute (Kenya) and WTTC, 2024.</p>
   </div>
 </section>
 
 <section class="section" aria-labelledby="why-title">
-  <div class="container split">
-    <div>
-      <h2 class="h2" id="why-title">What Gallant brings to a contract</h2>
-      <div class="btn-row mt-l"><a class="btn btn--primary" href="/contact/">Request a proposal</a></div>
-    </div>
-    <ul class="features" role="list" style="grid-template-columns:1fr">{feats}</ul>
+  <div class="container">
+    <h2 class="h2 bts__h" id="why-title">What Gallant brings to a contract</h2>
+    {tiles(reasons)}
   </div>
 </section>'''
     page("/group/", "The Gallant Group: Events, Branding & Upcycling",
@@ -1268,7 +1221,6 @@ def build_group():
          "group", main, crumbs=[("The Group", "/group/")], page_type="AboutPage")
 
 
-SVC_WORD = ["Strategy", "Conferences", "Activations", "Logistics", "Branding", "Sustainability", "Suppliers", "Reporting"]
 
 
 def build_services():
@@ -1284,7 +1236,7 @@ def build_services():
     <h3 class="sv__name">{name}</h3>
     <p class="sv__desc">{desc}</p>
     <ul class="sv__points" role="list">{lis}</ul>
-    <div class="sv__foot"><a class="gx-pill" href="/contact/?service={quote(name.replace("&amp;", "&"))}">Request this service</a>{tag(by, "Led by " + BY[by])}</div>
+    <div class="sv__foot"><a class="gx-pill" rel="nofollow" href="/contact/?service={quote(name.replace("&amp;", "&"))}">Request this service</a>{tag(by, "Led by " + BY[by])}</div>
   </div>
 </details>'''
     svc_ld = {"@type": "ItemList", "@id": SITE + "/services/#list", "name": "Gallant event services", "itemListElement": [
@@ -1294,7 +1246,7 @@ def build_services():
         for i, s in enumerate(SERVICES)]}
     main = f'''<section class="sv-page" aria-labelledby="pg-title">
   <div class="container">
-    <div class="sv-meta"><h1 id="pg-title">Event services in Nairobi and Juba</h1><p>Hire us for one, or all eight</p><a href="#process">How we work</a></div>
+    <h1 class="sv-h" id="pg-title">What we can do for your event</h1>
     <div class="sv-grid" data-services>
       <div class="sv-shots" aria-hidden="true">{shots}</div>
       <div class="sv-list">{rows}</div>
@@ -1343,19 +1295,20 @@ def build_divisions():
   <summary><h2 class="dir__name">{name}</h2><span class="dir__role">{role}</span><span class="dir__does">{does}</span><span class="dir__plus" aria-hidden="true"></span></summary>
   <div class="dir__more">
     <div class="dir__pic">{visual}</div>
-    <div class="dir__say"><h3>{title}</h3>{body}<a class="gx-pill" href="{href}">{cta}</a></div>
+    <div class="dir__say"><h3>{title}</h3>{body}</div>
     <div class="dir__side">{side}</div>
+    <a class="gx-pill dir__go" href="{href}">{cta}</a>
   </div>
 </details>'''
     size = "(max-width: 860px) 92vw, 380px"
     rows = row("gcs", "Corporate Services", "Event production", "Plans and runs the event", photo(1, size),
                "The team that answers for the day",
                "<p>Gallant Corporate Services runs the whole event: planning, logistics, suppliers, the day itself and the closeout report.</p>",
-               facts(("Offices", "Nairobi CBD<br>Juba"), ("Leads", f'<ul role="list">{led}</ul>')), "Request a proposal", "/contact/")
+               facts(("Offices", "Nairobi CBD and Juba"), ("Leads", f'<ul class="chipset" role="list">{led}</ul>')), "Request a proposal", "/contact/")
     rows += row("gbi", "Branding International", "Manufacturing", "Makes what delegates see", photo(5, size),
                 "One floor makes everything your delegates see",
                 "<p>Outsourcing critical branding adds risk to cost, quality and timelines. Gallant Branding International removes it by keeping manufacturing in-house.</p><p>For procurement officers and brand managers, that means fewer points of failure, and one party accountable for everything delegates and the public see.</p>",
-                facts(("Production floor", "56 Nanyuki Road,<br>Industrial Area, Nairobi"), ("In-house production", "10+ years"), ("Makes", '<ul role="list"><li>Industrial apparel</li><li>Large-format signage</li><li>Corporate branding</li><li>Embroidery &amp; finishing</li></ul>')),
+                facts(("Production floor", "56 Nanyuki Road, Industrial Area"), ("In-house production", "10+ years"), ("Makes", '<ul class="chipset" role="list"><li>Industrial apparel</li><li>Large-format signage</li><li>Corporate branding</li><li>Embroidery &amp; finishing</li></ul>')),
                 "Get a branding quote", "/contact/?service=Branded%20apparel%2C%20signage%20%26%20merchandise")
     rows += row("gla", "Loop Africa", "Circular economy", "Remakes what is left over", f'<div class="dir__loop">{loop_svg}</div>',
                 "Every event leaves materials behind. We put them back to work",
@@ -1364,7 +1317,7 @@ def build_divisions():
                 "Plan a sustainable event", "/contact/?service=Sustainable%20event%20solutions")
     main = f'''<section class="sv-page" aria-labelledby="pg-title">
   <div class="container">
-    <div class="sv-meta"><h1 id="pg-title">Gallant companies and divisions</h1><p>Three companies under one roof</p><a href="/group/">About the group</a></div>
+    <h1 class="sv-h" id="pg-title">Three companies, one team for your event</h1>
     <div class="dirs" data-dirs>{rows}</div>
   </div>
 </section>'''
@@ -1385,18 +1338,18 @@ def build_contact():
     from urllib.parse import quote_plus
     ids = ["nairobi-cbd", "nairobi-industrial-area", "juba"]
     offices = "".join(
-        f'''<label class="spot" id="{ids[i]}"><input type="radio" name="spot" value="{esc(o[4])}"{" checked" if i == 0 else ""}><span class="spot__b"><i aria-hidden="true"></i><span><small>{o[1]}</small><b>{o[0]}</b><span>{o[2]}, {o[3]}</span></span></span></label>''' for i, o in enumerate(OFFICES))
+        f'''<label class="spot" id="{ids[i]}"><input type="radio" name="spot" value="{esc(o[4])}"{" checked" if i == 0 else ""}><span class="spot__b"><strong>{o[0]}</strong><span>{o[1]}, {o[2]}</span></span></label>''' for i, o in enumerate(OFFICES))
     links = "".join(f'<li><a class="text-link" href="https://www.google.com/maps/dir/?api=1&amp;destination={quote_plus(o[4])}" rel="noopener" target="_blank">Directions to {o[0]}</a></li>' for o in OFFICES)
     ways = "".join(f'<label class="pick"><input type="radio" name="way" value="{v}"{" checked" if i == 0 else ""}><span>{t}</span></label>' for i, (v, t) in enumerate([("driving", "Drive"), ("transit", "Bus"), ("walking", "Walk")]))
     main = f'''<section class="ct" aria-labelledby="pg-title">
   <div class="container">
     <div class="ct__top">
-      <div><p class="ct__hi" data-greet>Contact</p>
+      <div><p class="ct__hi" data-greet aria-live="polite"></p>
       <h1 class="h1" id="pg-title">Let's talk about<br>{m("ring", "your event")}</h1></div>
       <ul class="ct__call" role="list">
-        <li><a href="tel:{PHONE_KE_TEL}"><span><small>Call Nairobi</small><span data-scramble>{PHONE_KE}</span></span><b aria-hidden="true">{icon("phone")}</b></a></li>
-        <li><a href="tel:{PHONE_SS_TEL}"><span><small>Call Juba</small><span data-scramble>{PHONE_SS}</span></span><b aria-hidden="true">{icon("phone")}</b></a></li>
-        <li><a href="mailto:{EMAIL}"><span><small>Email</small><span data-scramble>{EMAIL}</span></span><b aria-hidden="true">{icon("mail")}</b></a></li>
+        <li><a href="tel:{PHONE_KE_TEL}"><span><small>Call Nairobi</small><span data-scramble>{PHONE_KE}</span></span><span class="ct__ico" aria-hidden="true">{icon("phone")}</span></a></li>
+        <li><a href="tel:{PHONE_SS_TEL}"><span><small>Call Juba</small><span data-scramble>{PHONE_SS}</span></span><span class="ct__ico" aria-hidden="true">{icon("phone")}</span></a></li>
+        <li><a href="mailto:{EMAIL}"><span><small>Email</small><span data-scramble>{EMAIL}</span></span><span class="ct__ico" aria-hidden="true">{icon("mail")}</span></a></li>
       </ul>
     </div>
     <form class="say" id="enquiry-form" action="https://formsubmit.co/{EMAIL}" method="POST" data-endpoint="{FORM_ENDPOINT}" data-mailto="{EMAIL}" novalidate>
@@ -1424,38 +1377,40 @@ def build_contact():
         <div class="say__go"><button class="btn btn--primary send" type="submit"><span class="send__t">Send enquiry</span></button><p class="form-status" role="status" aria-live="polite"></p></div>
       </div>
     </form>
-    <div class="success-panel" id="form-success" hidden tabindex="-1">
-      {icon("circle-check")}
-      <h2 class="h2">Thank you. Your enquiry is with us</h2>
-      <p class="body mt-s" style="margin-inline:auto">A member of the team will reply within two working days. If your event is urgent, call <a class="text-link" href="tel:{PHONE_KE_TEL}">{PHONE_KE}</a>.</p>
+    <div class="post" data-post hidden>
+      <div class="post__s" aria-hidden="true">
+        {env_img("inside")}
+        <div class="post__letter"><p>Dear Gallant,</p><p data-letter></p><p data-sign></p></div>
+        {env_img("front")}
+        <span class="post__flap">{env_img("open")}{env_img("flap")}</span>
+        {env_img("twine")}
+        <img class="post__seal" src="/assets/img/post-seal.webp" alt="" width="520" height="520" loading="lazy" decoding="async">
+        <img class="post__stamp" src="/assets/img/post-stamp.webp" alt="" width="360" height="640" loading="lazy" decoding="async">
+      </div>
+      <p class="post__say" role="status"></p>
     </div>
-    <div class="ct__next">
-      <h2>What happens next</h2>
-      <ol role="list"><li><h3>We read your brief</h3><p>A producer reviews the objective, date and scale.</p></li><li><h3>We call you</h3><p>A short conversation to confirm scope and constraints.</p></li><li><h3>You get a proposal</h3><p>Scope, budget and plan, usually within two working days.</p></li></ol>
+    <div class="success-panel" id="form-success" hidden tabindex="-1">
+      <h2 class="h2">Thank you. Your enquiry is with us</h2>
+      <ol class="ct__steps" role="list"><li><p class="ct__when">Now</p><h3>We read your brief</h3><p>A producer goes through your goal, date and guest numbers.</p></li><li><p class="ct__when">Next</p><h3>We call you</h3><p>A short talk to agree what is in, what is out and what it must achieve.</p></li><li><p class="ct__when">Usually in two working days</p><h3>You get a proposal</h3><p>Scope, budget and plan in one document, ready to share with your team.</p></li></ol>
+      <p class="body">Urgent? Call <a class="text-link" href="tel:{PHONE_KE_TEL}">{PHONE_KE}</a>.</p>
     </div>
   </div>
 </section>
 
 <section class="section section--paper-2" aria-labelledby="offices-title">
   <div class="container">
-    <div class="section-head">
-      <div><h2 class="h2" id="offices-title">Three offices in {m("hl", "two countries")}</h2></div>
-      <p class="lead">Head office in Nairobi's CBD, a production floor in Industrial Area, and a regional office in Juba.</p>
-    </div>
+    <h2 class="h2 map__h" id="offices-title">Three offices in two countries</h2>
     <div class="map" data-map>
       <div class="map__side">
         <fieldset class="spots"><legend class="visually-hidden">Choose an office</legend>{offices}</fieldset>
         <form class="map__go" data-route>
-          <label for="m-from">Coming from</label>
-          <input id="m-from" type="text" autocomplete="street-address" placeholder="Your area, hotel or airport">
+          <label class="visually-hidden" for="m-from">Where are you coming from?</label>
+          <input id="m-from" type="text" autocomplete="street-address" placeholder="Where are you coming from?">
           <div class="map__ways" role="radiogroup" aria-label="How you are travelling">{ways}</div>
           <div class="map__btns"><button class="btn btn--primary" type="submit">Show the route</button><a class="text-link" data-open href="https://www.google.com/maps/dir/?api=1&amp;destination={quote_plus(OFFICES[0][4])}" rel="noopener" target="_blank">Open in Google Maps<span class="visually-hidden"> (opens in a new tab)</span></a></div>
         </form>
       </div>
       <div class="map__view">
-        <svg class="map__draw" viewBox="0 0 800 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="800" height="600" fill="#ebe9e4"/><path d="M-20 470C160 430 250 520 420 470s220-120 420-90V620H-20z" fill="#cfe6cf"/><path d="M560-20c-30 120 40 160 10 260s-110 90-130 190-20 140-30 200" fill="none" stroke="#a9d3ee" stroke-width="26"/><g fill="none" stroke="#fff" stroke-linecap="round"><path d="M-20 150 820 250M120-20l90 640M330-20l70 640M680-20 610 620M-20 340l840 60" stroke-width="15"/><path d="M-20 60 820 130M-20 250l840 70M230-20l80 640M480-20l40 640M20-20l60 640M770-20l-50 640M-20 430l840 70M-20 540l840 50" stroke-width="6"/></g><path d="M-20 200C200 190 300 300 470 290S700 170 820 190" fill="none" stroke="#f3cf6a" stroke-width="17"/></svg>
-        <div class="map__ask"><span class="gx-cur map__pin" style="--k:#d62e6a" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M1.5 1.5l12 4.6-5.3 2.1-2.1 5.3z"/></svg><b data-pin>Nairobi, CBD</b></span>
-        <button class="btn btn--primary" type="button" data-show-map>Open the live map</button><p>Loads Google Maps, which sets its own cookies</p></div>
       </div>
       <noscript><ul>{links}</ul></noscript>
     </div>
@@ -1475,7 +1430,6 @@ def build_brand():
     dl = icon("down")
     main = f'''<section class="page-hero" aria-labelledby="pg-title">
   <div class="container">
-    <p class="eyebrow">The Gallant brand</p>
     <div class="page-hero__grid">
       <h1 class="h1" id="pg-title">One mark and one voice, everywhere</h1>
       <p class="lead">The assets and rules that keep Gallant consistent, on a summit stage, a tender document, or this website.</p>
@@ -1529,15 +1483,15 @@ def build_brand():
   <div class="container">
     <h2 class="h2" id="type-title">Typography</h2>
     <div class="type-specimen mt-l">
-      <div class="card"><p class="eyebrow eyebrow--plain">Display &amp; headlines · Inter Display Medium</p><p class="specimen-display" aria-hidden="true">Aa Bb Cc 0123</p><p class="body">One semibold weight with tight tracking for headlines. Sentence case, never all-caps shouting.</p></div>
-      <div class="card"><p class="eyebrow eyebrow--plain">Body &amp; labels · Inter Regular</p><p class="specimen-body" aria-hidden="true">Aa Bb Cc 0123</p><p class="body">One typeface, used with discipline: a quieter weight for body copy, labels, figures and captions, the connective tissue of every layout.</p></div>
+      <div class="card"><p class="muted">Inter Display, medium. For headlines</p><p class="specimen-display" aria-hidden="true">Aa Bb Cc 0123</p><p class="body">One semibold weight with tight tracking for headlines. Sentence case, never all-caps shouting.</p></div>
+      <div class="card"><p class="muted">Inter, regular. For body text and labels</p><p class="specimen-body" aria-hidden="true">Aa Bb Cc 0123</p><p class="body">One typeface, used with discipline: a quieter weight for body copy, labels, figures and captions, the connective tissue of every layout.</p></div>
     </div>
   </div>
 </section>
 
 <section class="section section--ink" aria-labelledby="names-title">
   <div class="container split">
-    <div><p class="eyebrow">Naming</p><h2 class="h2 mt-m" id="names-title">A production house, built for events</h2></div>
+    <div><h2 class="h2 mt-m" id="names-title">A production house, built for events</h2></div>
     <div>
       <ul class="chips" role="list" style="margin-top:0"><li style="background:transparent;border-color:var(--hairline-ink)">Gallant Corporate Services Ltd</li><li style="background:transparent;border-color:var(--hairline-ink)">Gallant Branding International</li><li style="background:transparent;border-color:var(--hairline-ink)">Gallant Loop Africa</li></ul>
       <p class="lead mt-m" style="max-width:none">Always write entity names in full on first use. Never abbreviate to initials in public-facing copy. The holding company is “Gallant Corporate Services”; the divisions are “Gallant Branding International” and “Gallant Loop Africa”.</p>
@@ -1554,111 +1508,127 @@ def build_brand():
 LEGAL = [("/privacy/", "Privacy policy"), ("/terms/", "Terms of use"), ("/cookies/", "Cookie policy")]
 
 
-def legal_page(path, title, h1, desc, body):
-    side = "".join(f'<li><a href="{p}"{" aria-current=\"page\"" if p == path else ""}>{n}</a></li>' for p, n in LEGAL)
-    main = f'''<section class="page-hero" aria-labelledby="pg-title" style="padding-bottom:clamp(32px,4vw,56px)">
+def legal_page(path, title, h1, lead, desc, short, parts):
+    side = "".join(f'<li><a href="{p}"{" aria-current=" + chr(34) + "page" + chr(34) if p == path else ""}>{n}</a></li>' for p, n in LEGAL)
+    toc = "".join(f'<li><a href="#{i}">{t}</a></li>' for i, t, _ in parts)
+    cards = "".join(f'<li><p class="lg-short__t">{t}</p><p>{d}</p></li>' for t, d in short)
+    body = "".join(f'<section class="lg__part" id="{i}" aria-labelledby="{i}-t"><h2 id="{i}-t">{t}</h2>{b}</section>' for i, t, b in parts)
+    main = f'''<section class="lg-top" aria-labelledby="pg-title">
   <div class="container">
-    <p class="eyebrow">Legal</p>
+    <nav class="lg-tabs" aria-label="Legal pages"><ul role="list">{side}</ul></nav>
     <h1 class="h1" id="pg-title">{h1}</h1>
-    <p class="lead mt-m">Effective 20 December 2026. Last updated 20 December 2026.</p>
+    <p class="lead">{lead}</p>
+    <p class="lg-date">In effect from 20 December 2026. Last updated <time datetime="2026-12-22">22 December 2026</time>.</p>
+    <ul class="lg-short" role="list" aria-label="In short">{cards}</ul>
   </div>
 </section>
-<section class="section" style="padding-top:0">
-  <div class="container legal-layout">
-    <nav class="legal-meta" aria-label="Legal pages"><p>Legal pages</p><ul role="list">{side}</ul></nav>
-    <div class="prose">{body}</div>
+<section class="section lg-body">
+  <div class="container lg">
+    <nav class="lg__toc" aria-label="On this page"><p>On this page</p><ol role="list">{toc}</ol></nav>
+    <div class="prose lg__text">{body}</div>
   </div>
 </section>'''
     page(path, title, desc, "legal", main, crumbs=[(h1, path)])
 
 
+def ltable(heads, rows):
+    """A table whose rows become labelled blocks on a phone."""
+    return ('<table class="lt"><thead><tr>' + "".join(f'<th scope="col">{h}</th>' for h in heads) + "</tr></thead><tbody>"
+            + "".join("<tr>" + "".join(f'<td data-l="{heads[i]}">{c}</td>' for i, c in enumerate(r)) + "</tr>" for r in rows) + "</tbody></table>")
+
+
 def build_legal():
-    privacy = f'''
-<p>This policy explains how Gallant Corporate Services Ltd (“Gallant”, “we”, “us”) collects and uses personal data through this website, gallant-group.com, and when you contact us. We process personal data in line with the Kenya Data Protection Act, 2019 and its regulations.</p>
-<h2>Who we are</h2>
-<p>The data controller is Gallant Corporate Services Ltd, 519 Embassy House, Nairobi, Kenya. For any question about this policy or your data, email <a href="mailto:{EMAIL}">{EMAIL}</a> with the subject line “Data protection”.</p>
-<h2>What we collect</h2>
-<ul>
-<li><strong>Enquiry details</strong> you send through the contact form, by email or by phone: your name, organisation, work email, phone number, event date, indicative budget, the service you are interested in and your message.</li>
-<li><strong>Correspondence</strong> that follows from your enquiry, such as proposals, contracts and invoices.</li>
-<li><strong>Basic technical data</strong> that any web server receives, such as your IP address and browser type, held in server logs by our hosting provider for security and reliability.</li>
-</ul>
-<p>We do not use advertising trackers or analytics cookies on this website, and we do not buy personal data.</p>
-<h2>Why we use it, and our lawful basis</h2>
-<table><thead><tr><th>Purpose</th><th>Lawful basis</th></tr></thead><tbody>
-<tr><td>Replying to your enquiry and preparing a proposal</td><td>Your consent, and steps taken at your request before entering into a contract</td></tr>
-<tr><td>Delivering an event or service you have contracted</td><td>Performance of a contract</td></tr>
-<tr><td>Invoicing, tax and audit records</td><td>Compliance with legal obligations</td></tr>
-<tr><td>Keeping the website secure</td><td>Our legitimate interests</td></tr>
-</tbody></table>
-<h2>Who we share it with</h2>
-<p>We share personal data only where needed to do the work you asked for:</p>
-<ul>
-<li><strong>Form delivery:</strong> enquiries sent through the website form are relayed to our inbox by FormSubmit (formsubmit.co), a form-forwarding service.</li>
-<li><strong>Hosting and email providers</strong> that store the website and our email.</li>
-<li><strong>Event suppliers</strong> such as venues, transport and accreditation partners, only for an event you have contracted, and only the data they need.</li>
-<li><strong>Authorities</strong> where the law requires it.</li>
-</ul>
-<p>Some of these providers process data outside Kenya. Where they do, we rely on the safeguards the Data Protection Act requires.</p>
-<h2>How long we keep it</h2>
-<p>Enquiries that do not lead to work are deleted within 24 months. Records of contracted work, including financial records, are kept for as long as Kenyan tax and company law requires, generally seven years.</p>
-<h2>Your rights</h2>
-<p>You have the right to be informed about how your data is used, to access it, to have it corrected or deleted, to object to its processing, to withdraw consent at any time, and to data portability. To use any of these rights, email <a href="mailto:{EMAIL}">{EMAIL}</a>. We will reply within the time the law allows.</p>
-<p>If you are not satisfied with our answer, you may complain to the Office of the Data Protection Commissioner (ODPC), Kenya, at <a href="https://www.odpc.go.ke" rel="noopener">www.odpc.go.ke</a>.</p>
-<h2>Security</h2>
-<p>The website is served over HTTPS. Access to enquiries and client records is limited to the staff who need it.</p>
-<h2>Children</h2>
-<p>This website is intended for organisations and professionals. We do not knowingly collect data from children.</p>
-<h2>Changes to this policy</h2>
-<p>We may update this policy. The date at the top of the page shows when it last changed.</p>'''
-    terms = f'''
-<p>These terms govern your use of gallant-group.com (the “website”), operated by Gallant Corporate Services Ltd, 519 Embassy House, Nairobi, Kenya. By using the website you accept these terms.</p>
-<h2>Information on the website</h2>
-<p>The website describes Gallant's services and divisions for general information. It is not an offer capable of acceptance. Scope, pricing and delivery for any event are set only in a written proposal or contract signed by both parties.</p>
-<h2>Intellectual property</h2>
-<p>The Gallant name, the lion mark, the Gallant Branding International and Gallant Loop Africa logos, and the website's text and design belong to Gallant Corporate Services Ltd. You may download the brand assets on the <a href="/brand/">brand page</a> to refer to Gallant accurately, following the usage rules shown there. Any other use needs our written permission.</p>
-<p>Client names and logos are shown to identify organisations we have worked with and remain the property of their owners.</p>
-<h2>Acceptable use</h2>
-<p>You agree not to misuse the website: no attempts to gain unauthorised access, no sending of spam or malicious code through the enquiry form, and no use that breaks Kenyan law.</p>
-<h2>Links to other websites</h2>
-<p>The website links to third-party sites, such as client websites and social networks. We are not responsible for their content or practices.</p>
-<h2>Liability</h2>
-<p>We take care to keep the website accurate and available, but we provide it “as is” and do not guarantee that it will be error-free or uninterrupted. To the extent the law allows, we are not liable for loss arising from use of the website. Nothing in these terms limits liability that cannot be limited by law.</p>
-<h2>Privacy and cookies</h2>
-<p>Our <a href="/privacy/">privacy policy</a> and <a href="/cookies/">cookie policy</a> explain how we handle personal data on the website.</p>
-<h2>Governing law</h2>
-<p>These terms are governed by the laws of Kenya, and the courts of Kenya have jurisdiction over any dispute arising from them.</p>
-<h2>Contact</h2>
-<p>Questions about these terms: <a href="mailto:{EMAIL}">{EMAIL}</a>.</p>'''
-    cookies = f'''
-<p>This policy explains how gallant-group.com uses cookies and similar technologies.</p>
-<h2>The short version</h2>
-<p>This website does not set any cookies of its own. It does not use analytics, advertising or social-media tracking, so there is no cookie banner. The one exception is the Google map on our contact page, which loads only when you choose to open it.</p>
-<h2>What we do use</h2>
-<table><thead><tr><th>Technology</th><th>Purpose</th><th>Stored on your device?</th></tr></thead><tbody>
-<tr><td>Self-hosted font and styles</td><td>Display the website. Served from our own domain, not from Google or another font service.</td><td>Browser cache only</td></tr>
-<tr><td>Enquiry form</td><td>When you press “Send enquiry”, your form details are sent to FormSubmit (formsubmit.co), which forwards them to our inbox.</td><td>No</td></tr>
-<tr><td>Google Maps</td><td>Show our offices and your route on the contact page. The map loads only after you open it; Google then sets its own cookies and receives any starting point you type.</td><td>Only if you open the map</td></tr>
-<tr><td>Links to social networks</td><td>Open X, Instagram, Facebook or LinkedIn in a new tab. Those sites set their own cookies under their own policies once you visit them.</td><td>Only on those sites</td></tr>
-</tbody></table>
-<h2>Managing cookies</h2>
-<p>You can block or delete cookies in your browser settings at any time. Because this website sets none, doing so does not affect how it works.</p>
-<h2>Changes</h2>
-<p>If we add analytics or any other cookie in future, we will update this policy and ask for your consent before setting non-essential cookies.</p>
-<h2>Contact</h2>
-<p>Questions: <a href="mailto:{EMAIL}">{EMAIL}</a>.</p>'''
+    mail = f'<a href="mailto:{EMAIL}">{EMAIL}</a>'
     legal_page("/privacy/", "Privacy Policy | Gallant Corporate Services", "Privacy policy",
-               "How Gallant Corporate Services collects, uses and protects personal data under the Kenya Data Protection Act, 2019, and your rights.", privacy)
+        "What we do with your personal data when you use this website, contact us or attend an event we run.",
+        "How Gallant Corporate Services collects, uses and protects personal data under the Kenya Data Protection Act, 2019, and your rights.",
+        [("We collect what you send us", "Mostly the details in your enquiry: who you are, how to reach you and what you are planning."),
+         ("We do not sell or track", "No advertising trackers, no analytics cookies and no selling or buying of personal data."),
+         ("You stay in control", "Ask to see, correct or delete your data at any time by emailing us.")],
+        [("who", "Who we are", f'''<p>Gallant Corporate Services Ltd (“Gallant”, “we”, “us”) operates gallant-group.com. We are the data controller for the personal data described in this policy, including data handled by our two divisions, Gallant Branding International and Gallant Loop Africa.</p>
+<p>We process personal data under the Kenya Data Protection Act, 2019 and its regulations.</p>
+<p>For any question about your data, write to {mail} with the subject line “Data protection”, or to Gallant Corporate Services Ltd, 519 Embassy House, Nairobi, Kenya.</p>'''),
+         ("collect", "What we collect", '''<ul><li><strong>Enquiry details</strong> you send by form, email or phone: your name, organisation, email, phone number, event date, budget range, the service you need and your message.</li>
+<li><strong>Client and supplier records</strong> that follow, such as proposals, contracts, invoices and the contact details of the people we work with.</li>
+<li><strong>Technical data</strong> that any web server receives, such as your IP address and browser type, kept in our hosting provider's logs for security and reliability.</li></ul>
+<p>On the enquiry form, the fields marked with an asterisk are needed so that we can answer you. The rest are optional. If you leave out a required field, the form cannot be sent, but you can still call or email us.</p>
+<p>Please do not include sensitive information, such as health details or identity numbers, in an enquiry.</p>'''),
+         ("why", "Why we use it, and our lawful basis", ltable(["Purpose", "Lawful basis"], [
+             ("Answering your enquiry and preparing a proposal", "Your consent, and steps you ask us to take before a contract"),
+             ("Delivering an event or service you have contracted", "Performance of a contract"),
+             ("Invoicing, tax and audit records", "Compliance with a legal obligation"),
+             ("Keeping the website secure and working", "Our legitimate interests")]) + '''
+<p>We do not add you to a mailing list because you sent an enquiry. If we want to send you marketing, we will ask you separately, and you can stop it at any time.</p>
+<p>We do not make decisions about you by automated means alone.</p>'''),
+         ("events", "Data we handle at events", '''<p>When we run an event for a client, we may handle data about delegates, speakers and suppliers, for example for registration, accreditation, travel or badges. The client normally decides why and how that data is used, and we process it on the client's instructions. If you attended such an event, the organiser's own privacy notice applies, and we will pass your request on to the organiser if you send it to us.</p>'''),
+         ("share", "Who we share it with", '''<p>We share personal data only where it is needed for the work you asked for:</p>
+<ul><li><strong>Form delivery.</strong> The website form is relayed to our inbox by FormSubmit (formsubmit.co).</li>
+<li><strong>Hosting and email providers</strong> that store this website and our email. The website is hosted by Vercel.</li>
+<li><strong>Google Maps.</strong> The map on our contact page is loaded from Google, which receives your IP address and any starting point you type. See our <a href="/cookies/">cookie policy</a>.</li>
+<li><strong>Event suppliers</strong> such as venues, transport and accreditation partners, for an event you have contracted, and only the data they need.</li>
+<li><strong>Professional advisers and authorities</strong>, such as auditors or a regulator, where the law requires or allows it.</li></ul>'''),
+         ("abroad", "Data outside Kenya", '''<p>Some of these providers store or process data outside Kenya. We transfer personal data abroad only on a ground that the Data Protection Act allows, for example where appropriate safeguards are in place, or where the transfer is necessary to take the steps you asked for or to perform a contract with you.</p>'''),
+         ("keep", "How long we keep it", ltable(["Record", "Kept for"], [
+             ("Enquiries that do not lead to work", "Up to 24 months, then deleted"),
+             ("Contracts, invoices and other financial records", "As long as Kenyan tax and company law requires, generally seven years"),
+             ("Event data held for a client", "As agreed with that client")])),
+         ("rights", "Your rights", '<p>Under the Data Protection Act and its General Regulations, you can ask us to do any of the following.</p>' + ltable(["You can ask us to", "We act within"], [
+             ("Give you access to the data we hold about you", "7 days"),
+             ("Correct data that is wrong or out of date", "14 days"),
+             ("Delete data we no longer have a reason to keep", "14 days"),
+             ("Restrict how we use your data", "14 days"),
+             ("Move your data to you or to another organisation", "30 days")]) + f'''
+<p>You also have the right to be told how your data is used, to object to its use, and to withdraw your consent at any time. Withdrawing consent does not affect what we did before you withdrew it.</p>
+<p>Email {mail} with the subject line “Data protection”. We may ask for information to confirm who you are. If we cannot do what you ask, we will tell you why.</p>'''),
+         ("complain", "Complaints", '''<p>We would like the chance to put things right first. You can also complain at any time to the Office of the Data Protection Commissioner, which takes complaints online at <a href="https://www.odpc.go.ke/file-a-complaint/" rel="noopener">odpc.go.ke/file-a-complaint</a>.</p>'''),
+         ("security", "Security", '''<p>The website is served over an encrypted connection (HTTPS). Access to enquiries and client records is limited to the staff who need it.</p>
+<p>If a breach creates a real risk of harm to you, we will notify the Data Commissioner within 72 hours of becoming aware of it and tell you in writing within a reasonable time, as the Act requires.</p>'''),
+         ("children", "Children", '''<p>This website is for organisations and professionals. We do not knowingly collect data from children through it. If you believe a child has sent us personal data, tell us and we will delete it.</p>'''),
+         ("changes", "Changes to this policy", '''<p>We may update this policy when our work or the law changes. The date at the top shows the latest version.</p>''')])
+
     legal_page("/terms/", "Terms of Use | Gallant Corporate Services", "Terms of use",
-               "The terms that govern use of the Gallant Corporate Services website, including intellectual property, acceptable use and governing law.", terms)
+        "The rules for using this website. Work we do for you is covered by a separate signed contract.",
+        "The terms that govern use of the Gallant Corporate Services website, including intellectual property, acceptable use and governing law.",
+        [("The website is information", "Nothing here is a quote or an offer. Prices and scope come in a written proposal."),
+         ("Our brand stays ours", "You may use the files on our brand page to refer to Gallant, following the rules there."),
+         ("Kenyan law applies", "These terms are governed by the laws of Kenya.")],
+        [("about", "About these terms", '''<p>These terms apply to your use of gallant-group.com (the “website”), operated by Gallant Corporate Services Ltd, 519 Embassy House, Nairobi, Kenya (“Gallant”, “we”, “us”). By using the website you accept them. If you do not accept them, please do not use the website.</p>'''),
+         ("info", "Information on the website", '''<p>The website describes our services and divisions for general information. It is not an offer that can be accepted to form a contract, and it is not professional advice.</p>
+<p>Some photographs illustrate the kind of event described and do not show a Gallant event. Market figures come from the sources named beside them, and we have not verified them independently.</p>'''),
+         ("contract", "Proposals and contracts", '''<p>Sending an enquiry does not create a contract or oblige you or us to go further. The scope, price, timeline, payment and cancellation terms for any work are set only in a written proposal or contract signed by both sides. If that contract and these terms differ, the contract applies.</p>'''),
+         ("ip", "Intellectual property", '''<p>The Gallant name, the lion mark, the Gallant Branding International and Gallant Loop Africa logos, and the website's text and design belong to Gallant Corporate Services Ltd or are used with permission.</p>
+<p>You may download the files on the <a href="/brand/">brand page</a> to refer to Gallant accurately, following the rules shown there. Any other use needs our written permission.</p>
+<p>Client names and logos identify organisations we have worked with. They remain the property of their owners.</p>'''),
+         ("send", "Material you send us", '''<p>If you send us a brief, logo or artwork, you keep your rights in it. You confirm that you are allowed to share it, and you let us use it to prepare our reply and proposal.</p>'''),
+         ("use", "Acceptable use", '''<p>You agree not to:</p><ul><li>try to gain unauthorised access to the website or its systems</li><li>send spam, malicious code or false enquiries through the form</li><li>present yourself as Gallant or suggest that we endorse you</li><li>use the website in a way that breaks Kenyan law or the rights of others</li></ul>'''),
+         ("links", "Links and outside services", '''<p>The website links to or shows services run by others, such as Google Maps and social networks. Their own terms apply, and we are not responsible for their content or availability.</p>'''),
+         ("liability", "Liability", '''<p>We take care to keep the website accurate and available, but we provide it “as is” and do not promise that it will be free of errors or interruptions. To the extent the law allows, we are not liable for loss that arises from using the website or relying on it.</p>
+<p>Nothing in these terms limits liability that cannot be limited by law, or your rights as a consumer.</p>'''),
+         ("privacy", "Privacy", '''<p>Our <a href="/privacy/">privacy policy</a> and <a href="/cookies/">cookie policy</a> explain how we handle personal data.</p>'''),
+         ("changes", "Changes", '''<p>We may update these terms. The date at the top shows the latest version, which applies from the day it is published. If one part of these terms cannot be enforced, the rest still applies.</p>'''),
+         ("law", "Governing law", '''<p>These terms are governed by the laws of Kenya, and the courts of Kenya have jurisdiction over any dispute that arises from them.</p>'''),
+         ("contact", "Contact", f'''<p>Questions about these terms: {mail}.</p>''')])
+
     legal_page("/cookies/", "Cookie Policy | Gallant Corporate Services", "Cookie policy",
-               "Gallant Corporate Services' website sets no cookies and uses no tracking. Here is what the site does use and how to manage cookies.", cookies)
+        "This website sets no cookies of its own, so you do not see a cookie banner.",
+        "Gallant Corporate Services' website sets no cookies and uses no tracking. Here is what the site does use and how to manage cookies.",
+        [("No cookies of ours", "We do not use cookies for analytics, advertising or social media."),
+         ("Pages saved for speed", "Your browser keeps a copy of our pages so that they open fast, even offline."),
+         ("One map from Google", "It loads only when you reach the map on our contact page.")],
+        [("what", "What cookies are", '''<p>Cookies are small files that a website stores in your browser. Some are needed for a site to work. Others recognise you or follow what you do. Similar technologies, such as browser storage, can do the same job.</p>'''),
+         ("use", "What this website uses", ltable(["Technology", "What it does", "Stored on your device"], [
+             ("Saved pages and files", "Keeps copies of our pages, fonts, styles and images so that they load quickly and still open without a connection. It holds nothing about you.", "Yes, in your browser's cache"),
+             ("Enquiry form", "Sends what you typed to FormSubmit (formsubmit.co), which forwards it to our inbox, when you press “Send enquiry”.", "No"),
+             ("Google Maps", "Shows our offices and your route on the contact page. Google receives your IP address and any starting point you type.", "Not in browsers that support the private mode we load it in. In other browsers, Google may set its own cookies"),
+             ("Social network links", "Open X, Instagram, Facebook or LinkedIn in a new tab. We load nothing from them on our pages.", "Only by those sites, once you visit them")])),
+         ("manage", "How to manage them", '''<p>You can clear saved pages, and block or delete cookies, in your browser's privacy settings. This website keeps working if you do. To avoid contact with Google, use the addresses on our contact page and do not scroll to the map.</p>'''),
+         ("changes", "If this changes", '''<p>If we ever add analytics or another non-essential cookie, we will update this page and ask for your consent before it is set.</p>'''),
+         ("contact", "Contact", f'''<p>Questions about cookies: {mail}. Our <a href="/privacy/">privacy policy</a> explains your rights over your personal data.</p>''')])
 
 
 def build_404():
     main = f'''<section class="page-hero" aria-labelledby="pg-title" style="min-height:52vh">
   <div class="container">
-    <p class="eyebrow">Error 404</p>
     <h1 class="h1" id="pg-title">This page is not on the programme</h1>
     <p class="lead mt-m">The link may be old, or the page may have moved. Here is where most people want to go.</p>
     <div class="btn-row mt-l"><a class="btn btn--primary" href="/">Go to the home page</a><a class="btn btn--ghost" href="/services/">Services</a><a class="btn btn--ghost" href="/contact/">Contact</a></div>
