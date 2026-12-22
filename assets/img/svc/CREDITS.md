@@ -9,3 +9,5 @@ Source: https://images.unsplash.com/photo-<id>
 - photo-6.webp Sustainable event solutions: 1532996122724-e3c354a0b15b (recycling bins)
 - photo-7.webp Vendor & supplier management: 1521791136064-7986c2920216 (handshake)
 - photo-8.webp Financial reporting: 1460925895917-afdab827c52f (reporting dashboard)
+
+`assets/img/post-*.webp` (paper envelope, wax seal with the Gallant lion, stamp) were rendered for this site. No stock pictures were used.

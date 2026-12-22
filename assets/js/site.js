@@ -160,7 +160,7 @@
     if (link) { link.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') draw(); }); link.addEventListener('focus', draw); }
   });
 
-  /* The map: nothing is fetched from Google until the visitor opens it */
+  /* The real Google map, fetched only as its section comes near, and without cookies where the browser allows it */
   var map = document.querySelector('[data-map]');
   if (map) {
     var view = map.querySelector('.map__view'), from = map.querySelector('#m-from'), open = map.querySelector('[data-open]'), frame = null;
@@ -170,31 +170,32 @@
     var aim = function () {
       var start = from.value.trim();
       open.href = 'https://www.google.com/maps/dir/?api=1&destination=' + enc(spot().value) + (start ? '&origin=' + enc(start) : '') + '&travelmode=' + way();
-      var pin = map.querySelector('[data-pin]');
-      if (pin) pin.textContent = spot().closest('.spot').querySelector('b').textContent;
     };
     var show = function () {
       var start = from.value.trim(), flag = { driving: 'd', transit: 'r', walking: 'w' }[way()];
       var url = 'https://www.google.com/maps?' + (start ? 'saddr=' + enc(start) + '&daddr=' + enc(spot().value) + '&dirflg=' + flag : 'q=' + enc(spot().value) + '&z=16') + '&output=embed';
       if (!frame) {
         frame = document.createElement('iframe');
+        frame.setAttribute('credentialless', '');
         frame.title = 'Google map of our offices'; frame.referrerPolicy = 'no-referrer-when-downgrade'; frame.allowFullscreen = true;
         frame.addEventListener('load', function () { frame.classList.add('is-in'); });
         view.appendChild(frame);
-        map.querySelector('.map__ask').remove(); /* our drawn pin must not sit on the real map */
-        if (!start) frame.focus();
       }
       if (frame.src !== url) frame.src = url;
     };
     map.addEventListener('change', function (e) { aim(); if (frame && e.target.name) show(); });
     from.addEventListener('input', aim);
-    map.querySelector('[data-show-map]').addEventListener('click', show);
     map.querySelector('[data-route]').addEventListener('submit', function (e) {
       e.preventDefault(); aim();
       if (!from.value.trim()) { from.focus(); return; }
       show(); if (view.getBoundingClientRect().top > window.innerHeight * .6) view.scrollIntoView({ block: 'center' });
     });
-    aim();
+    var pick = function () { var o = location.hash && document.getElementById(location.hash.slice(1)); if (o && o.classList.contains('spot')) { o.querySelector('input').checked = true; aim(); if (frame) show(); } };
+    aim(); pick(); window.addEventListener('hashchange', pick);
+    if ('IntersectionObserver' in window) {
+      var near = new IntersectionObserver(function (en) { if (en[0].isIntersecting) { near.disconnect(); show(); } }, { rootMargin: '300px 0px' });
+      near.observe(view);
+    } else show();
   }
 
   /* Enquiry form */
@@ -247,10 +248,10 @@
     if (svc && topics[svc]) setTimeout(retitle, 900);
 
     /* the form says hello once it knows a name */
-    var greet = firstText(document.querySelector('[data-greet]'));
+    var hello = document.querySelector('[data-greet]'), greet = hello.appendChild(document.createTextNode(''));
     form.querySelector('#f-name').addEventListener('change', function () {
       var who = this.value.trim().split(/\s+/)[0].slice(0, 16);
-      if (greet) swap(greet, who ? 'Nice to meet you, ' + who : 'Contact', 700);
+      if (greet) swap(greet, who ? 'Nice to meet you, ' + who : '', 700);
     });
 
     var status = form.querySelector('.form-status');
@@ -319,6 +320,39 @@
       window.location.href = 'mailto:' + to + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
     };
 
+    /* what they wrote goes into an envelope while it sends; the wax seal goes on only when it has really been sent */
+    var post = document.querySelector('[data-post]'), tale = post.querySelector('.post__say'), shut = null, clock = [];
+    form.addEventListener('focusin', function () { post.querySelectorAll('img').forEach(function (i) { new Image().src = i.src; }); }, { once: true });
+    var after = function (ms, fn) { clock.push(setTimeout(fn, ms)); };
+    var mail = {
+      start: function (data) {
+        post.querySelector('[data-letter]').textContent = 'We are planning ' + (topics[data.service] || 'your event').replace(/^your/, 'our') + '. ' + data.message.slice(0, 150);
+        post.querySelector('[data-sign]').textContent = data.name.slice(0, 40);
+        shut = new Promise(function (ok) {
+          if (still) { ok(); return; }
+          after(450, function () {
+            form.hidden = true; post.hidden = false; post.className = 'post'; tale.textContent = 'Sending your enquiry';
+            post.scrollIntoView({ block: 'center' });
+            after(900, function () { post.classList.add('is-tucked'); });
+            after(1750, function () { post.classList.add('is-shut'); });
+            after(3150, ok);
+          });
+        });
+      },
+      stop: function () { clock.forEach(clearTimeout); clock = []; post.hidden = true; form.hidden = false; },
+      seal: function (then) {
+        shut.then(function () {
+          form.hidden = true; post.hidden = false; post.classList.add('is-tucked', 'is-shut');
+          if (still) { post.hidden = true; then(); return; }
+          post.classList.add('is-stamped');
+          setTimeout(function () { post.classList.add('is-sealed'); tale.textContent = 'Sent'; }, 620);
+          /* a moment to see the seal, then it is on its way and the thank-you takes its place */
+          setTimeout(function () { post.classList.add('is-gone'); }, 2150);
+          setTimeout(function () { post.hidden = true; then(); }, 3000);
+        });
+      }
+    };
+
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       var bad = validate();
@@ -334,6 +368,7 @@
       submit.classList.add('is-busy');
       say('Sending');
       setStatus('Sending your enquiry…');
+      mail.start(data);
 
       var payload = {
         _subject: 'New enquiry from the website: ' + (data.service || 'Event') + (data.organisation ? ' (' + data.organisation + ')' : ''),
@@ -363,9 +398,9 @@
         submit.classList.remove('is-busy'); submit.classList.add('is-sent');
         setStatus('');
         say('Sent');
-        setTimeout(function () { form.hidden = true; if (panel) { panel.hidden = false; panel.focus(); } }, still ? 0 : 1100);
+        mail.seal(function () { tale.textContent = ''; if (panel) { panel.hidden = false; panel.focus({ preventScroll: true }); if (!still) { var top = panel.getBoundingClientRect().top; if (top < 90 || top > window.innerHeight * .4) window.scrollBy({ top: top - 120, behavior: 'smooth' }); } } });
       }).catch(function () {
-        clearTimeout(timer);
+        clearTimeout(timer); mail.stop();
         submit.disabled = false; submit.classList.remove('is-busy');
         say('Try again');
         setStatus('We could not send that automatically, so we are opening your email app with the enquiry filled in.', 'err');
