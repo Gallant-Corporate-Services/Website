@@ -19,6 +19,6 @@ is resolved.
 
 In scope: the pages and assets in this repository, and the contact form's behaviour.
 
-Out of scope: third-party services the site links to or uses (GitHub Pages, FormSubmit,
+Out of scope: third-party services the site links to or uses (GitHub Pages, the mail server,
 Google Maps, social networks), and reports that depend only on missing security headers that
 GitHub Pages does not let us set.

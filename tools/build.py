@@ -33,9 +33,8 @@ PHONE_KE = "+254&nbsp;740&nbsp;00&nbsp;00&nbsp;10"
 PHONE_KE_TEL = "+254740000010"
 PHONE_SS = "+211&nbsp;920&nbsp;152&nbsp;154"
 PHONE_SS_TEL = "+211920152154"
-# Form endpoint. FormSubmit forwards submissions to the inbox; the first one
-# sends an activation email to that inbox that must be clicked once.
-FORM_ENDPOINT = "https://formsubmit.co/ajax/" + EMAIL
+# Form endpoint: api/enquiry.js, which sends through Gallant's own mail server.
+FORM_ENDPOINT = "/api/enquiry"
 
 def _minify():
     """site.css is the file to edit; the pages load this smaller copy of it."""
@@ -1354,10 +1353,7 @@ def build_contact():
         <li><a href="mailto:{EMAIL}"><span><small>Email</small><span data-scramble>{EMAIL}</span></span><span class="ct__ico" aria-hidden="true">{icon("mail")}</span></a></li>
       </ul>
     </div>
-    <form class="say" id="enquiry-form" action="https://formsubmit.co/{EMAIL}" method="POST" data-endpoint="{FORM_ENDPOINT}" data-mailto="{EMAIL}" novalidate>
-      <input type="hidden" name="_subject" value="New enquiry from the website">
-      <input type="hidden" name="_next" value="{SITE}/contact/?sent=1#form-success">
-      <input type="hidden" name="_template" value="table">
+    <form class="say" id="enquiry-form" action="{FORM_ENDPOINT}" method="POST" data-endpoint="{FORM_ENDPOINT}" data-mailto="{EMAIL}" novalidate>
       <div class="hp" aria-hidden="true"><label for="f-hp">Leave this empty</label><input id="f-hp" type="text" name="_honey" tabindex="-1" autocomplete="off"></div>
       <div class="say__row">
         <span class="say__f"><label for="f-name">Hi! My name is</label><span class="say__in"><input id="f-name" name="name" type="text" autocomplete="name" required aria-describedby="f-name-err" placeholder="Type your name*"><span class="field__error" id="f-name-err"></span></span></span>
@@ -1564,8 +1560,7 @@ def build_legal():
 <p>We do not make decisions about you by automated means alone.</p>'''),
          ("events", "Data we handle at events", '''<p>When we run an event for a client, we may handle data about delegates, speakers and suppliers, for example for registration, accreditation, travel or badges. The client normally decides why and how that data is used, and we process it on the client's instructions. If you attended such an event, the organiser's own privacy notice applies, and we will pass your request on to the organiser if you send it to us.</p>'''),
          ("share", "Who we share it with", '''<p>We share personal data only where it is needed for the work you asked for:</p>
-<ul><li><strong>Form delivery.</strong> The website form is relayed to our inbox by FormSubmit (formsubmit.co).</li>
-<li><strong>Hosting and email providers</strong> that store this website and our email. The website is hosted by Vercel.</li>
+<ul><li><strong>Hosting and email providers</strong> that store this website and our email. The website is hosted by Vercel, which also passes your enquiry from the form to our own mail server.</li>
 <li><strong>Google Maps.</strong> The map on our contact page is loaded from Google, which receives your IP address and any starting point you type. See our <a href="/cookies/">cookie policy</a>.</li>
 <li><strong>Event suppliers</strong> such as venues, transport and accreditation partners, for an event you have contracted, and only the data they need.</li>
 <li><strong>Professional advisers and authorities</strong>, such as auditors or a regulator, where the law requires or allows it.</li></ul>'''),
@@ -1620,7 +1615,7 @@ def build_legal():
         [("what", "What cookies are", '''<p>Cookies are small files that a website stores in your browser. Some are needed for a site to work. Others recognise you or follow what you do. Similar technologies, such as browser storage, can do the same job.</p>'''),
          ("use", "What this website uses", ltable(["Technology", "What it does", "Stored on your device"], [
              ("Saved pages and files", "Keeps copies of our pages, fonts, styles and images so that they load quickly and still open without a connection. It holds nothing about you.", "Yes, in your browser's cache"),
-             ("Enquiry form", "Sends what you typed to FormSubmit (formsubmit.co), which forwards it to our inbox, when you press “Send enquiry”.", "No"),
+             ("Enquiry form", "Sends what you typed to our own mail server when you press “Send enquiry”. No outside form service is involved.", "No"),
              ("Google Maps", "Shows our offices and your route on the contact page. Google receives your IP address and any starting point you type.", "Not in browsers that support the private mode we load it in. In other browsers, Google may set its own cookies"),
              ("Social network links", "Open X, Instagram, Facebook or LinkedIn in a new tab. We load nothing from them on our pages.", "Only by those sites, once you visit them")])),
          ("manage", "How to manage them", '''<p>You can clear saved pages, and block or delete cookies, in your browser's privacy settings. This website keeps working if you do. To avoid contact with Google, use the addresses on our contact page and do not scroll to the map.</p>'''),

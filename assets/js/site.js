@@ -206,6 +206,7 @@
       var okPanel = document.getElementById('form-success');
       if (okPanel) { form.hidden = true; okPanel.hidden = false; }
     }
+    if (params.get('sent') === '0') { form.querySelector('.form-status').textContent = 'That did not send. Please email or call us instead.'; form.querySelector('.form-status').classList.add('is-err'); form.querySelector('.send__help').hidden = false; }
     var svc = params.get('service');
     var plans = function () { return Array.prototype.slice.call(form.querySelectorAll('input[name="service"]')); };
     var planned = function () { var c = plans().filter(function (x) { return x.checked; })[0]; return c ? c.value : ''; };
@@ -372,17 +373,12 @@
       mail.start(data);
 
       var payload = {
-        _subject: 'New enquiry from the website: ' + (data.service || 'Event') + (data.organisation ? ' (' + data.organisation + ')' : ''),
-        _template: 'table',
-        _captcha: 'false',
-        _replyto: data.email,
         name: data.name, organisation: data.organisation, email: data.email, phone: data.phone,
-        event_date: data.date, budget: data.budget, service: data.service, message: data.message,
-        page: window.location.href
+        date: data.date, budget: data.budget, service: data.service, message: data.message, consent: true
       };
 
       var ctrl = 'AbortController' in window ? new AbortController() : null;
-      var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 15000);
+      var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 20000);
 
       fetch(endpoint, {
         method: 'POST',
