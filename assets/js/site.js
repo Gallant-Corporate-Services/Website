@@ -303,7 +303,7 @@
     var grow = function () { more.style.height = 'auto'; more.style.height = Math.min(more.scrollHeight + 2, 420) + 'px'; };
     more.addEventListener('input', grow);
 
-    var mailtoFallback = function (data) {
+    var mailtoLink = function (data) {
       var to = form.getAttribute('data-mailto');
       var subject = 'Enquiry: ' + (data.service || 'Event') + (data.organisation ? ' (' + data.organisation + ')' : '');
       var body = [
@@ -317,7 +317,7 @@
         '',
         data.message || ''
       ].join('\n');
-      window.location.href = 'mailto:' + to + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+      return 'mailto:' + to + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
     };
 
     /* what they wrote goes into an envelope while it sends; the wax seal goes on only when it has really been sent */
@@ -366,6 +366,7 @@
 
       submit.disabled = true;
       submit.classList.add('is-busy');
+      form.querySelector('.send__help').hidden = true;
       say('Sending');
       setStatus('Sending your enquiry…');
       mail.start(data);
@@ -391,7 +392,7 @@
       }).then(function (r) {
         clearTimeout(timer);
         return r.json().catch(function () { return {}; }).then(function (j) {
-          if (!r.ok || j.success === false || j.success === 'false') throw new Error('send failed');
+          if (!r.ok || j.success === false || j.success === 'false') throw new Error(j.message || 'status ' + r.status);
         });
       }).then(function () {
         var panel = document.getElementById('form-success');
@@ -399,12 +400,15 @@
         setStatus('');
         say('Sent');
         mail.seal(function () { tale.textContent = ''; if (panel) { panel.hidden = false; panel.focus({ preventScroll: true }); if (!still) { var top = panel.getBoundingClientRect().top; if (top < 90 || top > window.innerHeight * .4) window.scrollBy({ top: top - 120, behavior: 'smooth' }); } } });
-      }).catch(function () {
+      }).catch(function (why) {
+        if (window.console) console.warn('Enquiry not sent:', why && why.message);
         clearTimeout(timer); mail.stop();
         submit.disabled = false; submit.classList.remove('is-busy');
         say('Try again');
-        setStatus('We could not send that automatically, so we are opening your email app with the enquiry filled in.', 'err');
-        setTimeout(function () { mailtoFallback(data); }, 900);
+        setStatus('That did not send, but nothing you typed is lost. You can send it from your email app instead.', 'err');
+        var help = form.querySelector('.send__help');
+        help.querySelector('[data-help-mail]').href = mailtoLink(data); help.hidden = false;
+        help.scrollIntoView({ block: 'center', behavior: still ? 'auto' : 'smooth' });
       });
     });
   }

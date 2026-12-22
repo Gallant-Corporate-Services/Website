@@ -1952,3 +1952,10 @@ h1 .gx-m--ring:first-child, h2 .gx-m--ring:first-child { margin-left: 0; }
 @media (prefers-reduced-motion: no-preference) { .js .ab__stage:not(.is-lit) .ab__c { transform: translateY(30%) rotate(calc(var(--n) * 1.8deg)); } }
 @media (min-width: 861px) { .ab { padding-top: clamp(104px, 12vh, 136px); } .ab__stage { margin-top: 26px; height: calc(var(--w) * 2.12); } .ab__c { transform: rotate(calc(var(--n) * 14deg)); } .ab__report { padding-left: calc(var(--w) * .19); } }
 @media (prefers-reduced-motion: no-preference) { .js .ab__stage:not(.is-lit) .ab__c { transform: translateY(30%) rotate(calc(var(--n) * 1.8deg)); } }
+
+/* a failed send: what happened, and two ways through */
+.say .form-status.is-err { max-width: 44ch; font-size: 16px; line-height: 1.45; }
+.send__help { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; } .send__help[hidden] { display: none; }
+.gx-pill--soft { background: rgba(28, 27, 25, .065); color: #1c1b19; }
+@media (hover: hover) and (pointer: fine) { .gx-pill--soft:hover { background: #1c1b19; color: #fff; } }
+@media (max-width: 700px) { .send__help a { flex: 1 1 100%; justify-content: center; } }
