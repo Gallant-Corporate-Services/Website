@@ -1376,7 +1376,7 @@ def build_contact():
         <span class="say__in"><textarea id="f-msg" name="message" rows="1" required aria-describedby="f-msg-err" placeholder="Venue, number of guests, anything useful*"></textarea><span class="field__error" id="f-msg-err"></span></span></div>
       <div class="say__end">
         <div class="say__ok"><label class="consent"><input id="f-consent" name="consent" type="checkbox" value="yes" required aria-describedby="f-consent-err"><span>I agree that Gallant may use these details to respond to my enquiry, as described in the <a class="text-link" href="/privacy/">privacy policy</a>*</span></label><span class="field__error" id="f-consent-err"></span></div>
-        <div class="say__go"><button class="btn btn--primary send" type="submit"><span class="send__t">Send enquiry</span></button><p class="form-status" role="status" aria-live="polite"></p></div>
+        <div class="say__go"><button class="btn btn--primary send" type="submit"><span class="send__t">Send enquiry</span></button><p class="form-status" role="status" aria-live="polite"></p><p class="send__help" hidden><a class="gx-pill" data-help-mail href="mailto:{EMAIL}">Email it instead</a><a class="gx-pill gx-pill--soft" href="tel:{PHONE_KE_TEL}">Call {PHONE_KE}</a></p></div>
       </div>
     </form>
     <div class="post" data-post hidden>
