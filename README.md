@@ -16,7 +16,7 @@ and no third-party scripts or fonts.
 | `404.html` | Not-found page (GitHub Pages serves it automatically) |
 | `assets/css/site.css` | All styles |
 | `assets/js/site.js` | Menu, scroll reveals, enquiry form, swatch copy |
-| `assets/fonts/` | Archivo variable font, self-hosted (SIL Open Font License) |
+| `assets/fonts/` | Inter variable font, self-hosted (SIL Open Font License) |
 | `tools/build.py` | Generates every page from one shared header, footer and head |
 | `deploy/gallantbranding.co.ke/` | How to redirect the old domain from cPanel |
 | `sitemap.xml`, `robots.txt`, `llms.txt` | Search engines and AI answer engines |
@@ -55,5 +55,5 @@ To report a security issue, see [SECURITY.md](SECURITY.md). Please do not open a
 ## License
 
 © Gallant Corporate Services Ltd. All rights reserved. The site's content, logos and brand assets
-may not be reused without permission. The Archivo font is used under the SIL Open Font License
+may not be reused without permission. The Inter and Instrument Serif fonts are used under the SIL Open Font License
 (`assets/fonts/OFL.txt`).

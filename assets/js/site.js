@@ -37,7 +37,7 @@
   doc.classList.add('js-ready');
   if ('IntersectionObserver' in window && !reduce) {
     var rise = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { rise.unobserve(e.target); e.target.classList.add('is-up'); } }); }, { rootMargin: '0px 0px -6% 0px' });
-    var groups = '.gx-head2, .section-head, .gx-nums-head, .split > div:first-child, [data-rise], .gx-run, .gx-deck, .cap-table, .svc, .gx-strip figure, .panel, .form-card';
+    var groups = '.gx-head2, .section-head, .gx-nums-head, .split > div:first-child, [data-rise], .gx-deck, .cap-table, .svc, .gx-strip figure, .panel, .form-card';
     var sets = '.gx-firms, .gx-nums, .process, .features, .offices, .org__children, .pillars';
     var add = function (el, n) { if (el.getBoundingClientRect().top < window.innerHeight) return; el.style.setProperty('--n', n); el.classList.add('rise'); rise.observe(el); };
     document.querySelectorAll(groups).forEach(function (el) { add(el, 0); });
@@ -139,6 +139,61 @@
   /* Year */
   document.querySelectorAll('[data-year]').forEach(function (el) { el.textContent = String(new Date().getFullYear()); });
 
+  /* Numbers and addresses draw themselves: random characters settle left to right. The link's real text is always what is read out. */
+  var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!calm) document.querySelectorAll('[data-scramble]').forEach(function (el, n) {
+    var full = el.textContent, link = el.closest('a'), raf = 0;
+    var bag = /[a-z]/i.test(full) ? 'abcdefghijklmnopqrstuvwxyz' : '0123456789';
+    if (link) link.setAttribute('aria-label', link.querySelector('small').textContent + ', ' + full.replace(/\s/g, ' '));
+    var draw = function () {
+      cancelAnimationFrame(raf);
+      el.style.width = ''; el.textContent = full; el.style.width = Math.ceil(el.getBoundingClientRect().width) + 'px';
+      var t0 = performance.now(), last = 0;
+      (function step(t) {
+        var k = Math.max(0, (t - t0) / 950) * full.length;
+        if (k >= full.length) { el.textContent = full; el.style.width = ''; return; }
+        if (t - last > 38) { last = t; el.textContent = full.split('').map(function (ch, i) { return i < k || !/[a-z0-9]/i.test(ch) ? ch : bag[Math.random() * bag.length | 0]; }).join(''); }
+        raf = requestAnimationFrame(step);
+      })(t0);
+    };
+    setTimeout(draw, 350 + n * 160);
+    if (link) { link.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') draw(); }); link.addEventListener('focus', draw); }
+  });
+
+  /* The map: nothing is fetched from Google until the visitor opens it */
+  var map = document.querySelector('[data-map]');
+  if (map) {
+    var view = map.querySelector('.map__view'), from = map.querySelector('#m-from'), open = map.querySelector('[data-open]'), frame = null;
+    var spot = function () { return map.querySelector('[name="spot"]:checked'); };
+    var way = function () { return map.querySelector('[name="way"]:checked').value; };
+    var enc = encodeURIComponent;
+    var aim = function () {
+      var start = from.value.trim();
+      open.href = 'https://www.google.com/maps/dir/?api=1&destination=' + enc(spot().value) + (start ? '&origin=' + enc(start) : '') + '&travelmode=' + way();
+      map.querySelector('[data-pin]').textContent = spot().closest('.spot').querySelector('b').textContent;
+    };
+    var show = function () {
+      var start = from.value.trim(), flag = { driving: 'd', transit: 'r', walking: 'w' }[way()];
+      var url = 'https://www.google.com/maps?' + (start ? 'saddr=' + enc(start) + '&daddr=' + enc(spot().value) + '&dirflg=' + flag : 'q=' + enc(spot().value) + '&z=16') + '&output=embed';
+      if (!frame) {
+        frame = document.createElement('iframe');
+        frame.title = 'Google map of our offices'; frame.referrerPolicy = 'no-referrer-when-downgrade'; frame.allowFullscreen = true;
+        frame.addEventListener('load', function () { frame.classList.add('is-in'); });
+        view.appendChild(frame);
+      }
+      if (frame.src !== url) frame.src = url;
+    };
+    map.addEventListener('change', function (e) { aim(); if (frame && e.target.name) show(); });
+    from.addEventListener('input', aim);
+    map.querySelector('[data-show-map]').addEventListener('click', show);
+    map.querySelector('[data-route]').addEventListener('submit', function (e) {
+      e.preventDefault(); aim();
+      if (!from.value.trim()) { from.focus(); return; }
+      show(); if (view.getBoundingClientRect().top > window.innerHeight * .6) view.scrollIntoView({ block: 'center' });
+    });
+    aim();
+  }
+
   /* Enquiry form */
   var form = document.getElementById('enquiry-form');
   if (form) {
@@ -148,13 +203,64 @@
       if (okPanel) { form.hidden = true; okPanel.hidden = false; }
     }
     var svc = params.get('service');
-    var select = form.querySelector('#f-service');
-    if (svc && select) {
-      Array.prototype.forEach.call(select.options, function (o) { if (o.value === svc || o.textContent === svc) o.selected = true; });
+    var plans = function () { return Array.prototype.slice.call(form.querySelectorAll('input[name="service"]')); };
+    var planned = function () { var c = plans().filter(function (x) { return x.checked; })[0]; return c ? c.value : ''; };
+    /* a link from one service arrives with that service as its own pill, already chosen; anything unknown is ignored */
+    var known = ['Event strategy & production', 'MICE & conference management', 'Brand activations & experiences', 'Logistics & site operations',
+      'Branded apparel, signage & merchandise', 'Sustainable event solutions', 'Vendor & supplier management', 'Financial reporting & compliance'];
+    if (svc) {
+      var hit = plans().filter(function (x) { return x.value === svc; })[0];
+      if (!hit && known.indexOf(svc) > -1) {
+        var pill = plans()[1].closest('.pick').cloneNode(true);
+        hit = pill.querySelector('input'); hit.value = svc;
+        pill.querySelector('span').lastChild.nodeValue = svc;
+        plans()[0].closest('.pick').before(pill);
+      }
+      if (hit) hit.checked = true;
     }
+
+    /* text that replaces itself letter by letter, left to right */
+    var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var swap = function (node, to, ms, done) {
+      var from = node.nodeValue; cancelAnimationFrame(node._swap);
+      if (from === to || still) { node.nodeValue = to; if (done) done(); return; }
+      var n = Math.max(from.length, to.length), t0 = performance.now();
+      (function step(t) {
+        var k = Math.min(n, Math.max(0, Math.floor((t - t0) / ms * (n + 1))));
+        node.nodeValue = to.slice(0, k) + from.slice(k);
+        if (k < n) node._swap = requestAnimationFrame(step); else { node.nodeValue = to; if (done) done(); }
+      })(t0);
+    };
+    var firstText = function (el) { return el && el.firstChild && el.firstChild.nodeType === 3 ? el.firstChild : null; };
+
+    /* the headline names what they are planning */
+    var topic = firstText(document.querySelector('#pg-title .gx-m'));
+    var topics = { 'Conference or MICE': 'your conference', 'Public-sector convening': 'your convening', 'Brand activation or launch': 'your launch', 'AGM or corporate event': 'your AGM',
+      'Branding, apparel & signage': 'your branding', 'Sustainable events': 'your green event', 'Something else': 'your idea', 'MICE & conference management': 'your conference',
+      'Brand activations & experiences': 'your activation', 'Logistics & site operations': 'your logistics', 'Branded apparel, signage & merchandise': 'your branding',
+      'Sustainable event solutions': 'your green event', 'Vendor & supplier management': 'your suppliers', 'Financial reporting & compliance': 'your reporting' };
+    var retitle = function () { if (topic) swap(topic, topics[planned()] || 'your event', 620); };
+    plans().forEach(function (x) { x.addEventListener('change', function () { retitle(); fieldError(form.querySelector('#f-service'), ''); }); });
+    if (svc && topics[svc]) setTimeout(retitle, 900);
+
+    /* the form says hello once it knows a name */
+    var greet = firstText(document.querySelector('[data-greet]'));
+    form.querySelector('#f-name').addEventListener('change', function () {
+      var who = this.value.trim().split(/\s+/)[0].slice(0, 16);
+      if (greet) swap(greet, who ? 'Nice to meet you, ' + who : 'Contact', 700);
+    });
 
     var status = form.querySelector('.form-status');
     var submit = form.querySelector('button[type="submit"]');
+    var word = firstText(submit.querySelector('.send__t')), backTo = 0;
+    /* the button says exactly what is happening, and stretches to fit it */
+    var say = function (text, done) {
+      clearTimeout(backTo);
+      var had = submit.offsetWidth, was = word.nodeValue;
+      word.nodeValue = text; submit.style.width = ''; var will = submit.offsetWidth; word.nodeValue = was;
+      submit.style.width = had + 'px'; void submit.offsetWidth; submit.style.width = will + 'px';
+      swap(word, text, 420, done);
+    };
     var setStatus = function (msg, kind) {
       status.textContent = msg;
       status.className = 'form-status' + (kind ? ' is-' + kind : '');
@@ -166,11 +272,13 @@
     };
     var today = function () { var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
     form.querySelector('#f-date').min = today();
+    form.querySelector('#f-date').addEventListener('input', function () { this.classList.toggle('is-set', !!this.value); });
     var validate = function () {
       var firstBad = null;
       form.querySelectorAll('[required]').forEach(function (input) {
         var msg = '';
-        if (input.type === 'checkbox' && !input.checked) msg = 'Please confirm to continue.';
+        if (input.type === 'radio') { if (!planned()) msg = 'Pick the closest one.'; }
+        else if (input.type === 'checkbox' && !input.checked) msg = 'Please confirm to continue.';
         else if (input.type !== 'checkbox' && !input.value.trim()) msg = 'This field is required.';
         else if (input.type === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(input.value.trim())) msg = 'Enter a valid email address.';
         fieldError(input, msg);
@@ -185,6 +293,11 @@
     form.querySelectorAll('input, select, textarea').forEach(function (el) {
       el.addEventListener('blur', function () { if (el.hasAttribute('required') && el.getAttribute('aria-invalid') === 'true') validate(); });
     });
+
+    /* the last line grows with what is typed */
+    var more = form.querySelector('#f-msg');
+    var grow = function () { more.style.height = 'auto'; more.style.height = Math.min(more.scrollHeight + 2, 420) + 'px'; };
+    more.addEventListener('input', grow);
 
     var mailtoFallback = function (data) {
       var to = form.getAttribute('data-mailto');
@@ -206,7 +319,7 @@
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       var bad = validate();
-      if (bad) { bad.focus(); setStatus('Please check the highlighted fields.', 'err'); return; }
+      if (bad) { bad.focus(); setStatus('Please check the highlighted fields.', 'err'); say('Almost there'); backTo = setTimeout(function () { say('Send enquiry'); }, 1800); return; }
       if (form.querySelector('.hp input') && form.querySelector('.hp input').value) return; // bot
 
       var fd = new FormData(form);
@@ -215,6 +328,8 @@
       var endpoint = form.getAttribute('data-endpoint');
 
       submit.disabled = true;
+      submit.classList.add('is-busy');
+      say('Sending');
       setStatus('Sending your enquiry…');
 
       var payload = {
@@ -242,11 +357,14 @@
         });
       }).then(function () {
         var panel = document.getElementById('form-success');
-        form.hidden = true;
-        if (panel) { panel.hidden = false; panel.focus(); }
+        submit.classList.remove('is-busy'); submit.classList.add('is-sent');
+        setStatus('');
+        say('Sent');
+        setTimeout(function () { form.hidden = true; if (panel) { panel.hidden = false; panel.focus(); } }, still ? 0 : 1100);
       }).catch(function () {
         clearTimeout(timer);
-        submit.disabled = false;
+        submit.disabled = false; submit.classList.remove('is-busy');
+        say('Try again');
         setStatus('We could not send that automatically, so we are opening your email app with the enquiry filled in.', 'err');
         setTimeout(function () { mailtoFallback(data); }, 900);
       });

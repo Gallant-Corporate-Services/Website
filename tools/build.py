@@ -306,7 +306,7 @@ def head(path, title, desc, ld, robots="index, follow, max-image-preview:large, 
 <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
-<link rel="preload" href="/assets/fonts/archivo-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/css/site.min.css?v={CSS_V}">
 <script>{INLINE_JS}</script>
 <script type="application/ld+json">{ld}</script>
@@ -697,11 +697,28 @@ def entity_cards():
 </div>'''
 
 
-def process_block(ink=False):
+def process_block():
+    """Five cards that stack as the page scrolls; each carries a small working scene."""
+    tick = '<svg class="st-tick" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5l4 4 8-9"/></svg>'
+
+    def cur(name, colour, style=""):
+        return f'<span class="gx-cur st-cur" style="--k:{colour};{style}"><svg viewBox="0 0 16 16"><path d="M1.5 1.5l12 4.6-5.3 2.1-2.1 5.3z"/></svg><b>{name}</b></span>'
+    art = [
+        # the brief, with the thing that matters selected
+        f'<div class="st-doc"><p>Your brief</p><i style="--w:92%"></i><i style="--w:78%"></i><span class="st-pick">What success looks like<em></em><em></em><em></em><em></em></span><i style="--w:86%"></i><i style="--w:54%"></i>{cur("Planner", "#5b4ff0", "left:62%;top:64%")}</div>',
+        # the design, circled
+        f'<div class="st-shirt"><img src="/assets/img/svc/photo-5-360.webp" alt="" width="{SVC_DIM[4][0]}" height="{SVC_DIM[4][1]}" loading="lazy" decoding="async"><svg viewBox="0 0 400 130" preserveAspectRatio="none"><path pathLength="1" d="M386 52C372 12 268 3 186 6 88 9 8 28 8 68c0 42 100 56 196 55 104-1 190-22 189-62C392 26 300 8 214 12"/></svg><b>Your logo</b></div>',
+        # the road between the offices
+        f'<div class="st-road"><svg viewBox="0 0 400 350" fill="none"><path class="st-road__base" d="M330 262C250 268 226 214 262 176c40-42 8-92-58-80C146 106 118 84 92 40"/><path class="st-road__go" pathLength="1" d="M330 262C250 268 226 214 262 176c40-42 8-92-58-80C146 106 118 84 92 40"/><circle cx="330" cy="262" r="9"/><circle cx="92" cy="40" r="9"/></svg>{cur("Nairobi", "#5b4ff0", "left:80%;top:77%")}{cur("Juba", "#c4531c", "left:26%;top:12%")}</div>',
+        # the day itself
+        "<div class=\"st-sheet\"><p>On the day</p>" + "".join(f'<span style="--i:{i}"><em>{t}</em>{w}{tick}</span>' for i, (t, w) in enumerate([("06:00", "Build"), ("08:00", "Doors"), ("09:00", "Opening"), ("17:30", "Breakdown")])) + "</div>",
+        # the file you can hand over
+        "<div class=\"st-sheet st-sheet--close\"><p>Closeout file</p>" + "".join(f'<span style="--i:{i}">{w}{tick}</span>' for i, w in enumerate(["Budget reconciled", "Suppliers settled", "Materials recovered", "Report handed over"])) + "</div>",
+    ]
     items = "".join(
-        f'<li><span class="process__dot"></span><span class="process__num">Step {i + 1}</span><h3 class="h4">{amp(t)}</h3><p>{amp(d)}</p></li>'
+        f'<li class="st st--{i + 1}" style="--n:{i}"><div class="st__text"><p class="st__no"><span class="visually-hidden">Step </span>{i + 1}</p><div><h3 class="st__name">{amp(t)}</h3><p class="st__desc">{amp(d)}</p></div></div><div class="st__art" aria-hidden="true">{art[i]}</div></li>'
         for i, (t, d) in enumerate(PROCESS))
-    return f'<ol class="process" role="list">{items}</ol>'
+    return f'<ol class="st-stack" role="list" data-stages>{items}</ol>'
 
 
 def logo_wall():
@@ -752,11 +769,20 @@ GX_NAV = [("/services/", "Services", "services"), ("/divisions/", "Divisions", "
 LION = pic("/assets/brand-lion.png", "Gallant lion logo", w=28, lazy=False)
 
 
-def _dd_col(title, ids):
-    items = "".join(
-        f'<li><a href="/services/#{s[0]}"><span>{s[1]}</span><small>{SVC_NAV[s[0]]}</small></a></li>'
-        for s in SVC_H if s[0] in ids)
-    return f'<div><p class="gx-dd__title">{title}</p><ul role="list">{items}</ul></div>'
+def m(kind, text):
+    """Mark one phrase of a heading the way the hero does: box, ring or hl."""
+    extra = ""
+    if kind == "box":
+        extra = "<i></i>" * 4
+    if kind == "ring":
+        extra = '<svg viewBox="0 0 400 130" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M386 52C372 12 268 3 186 6 88 9 8 28 8 68c0 42 100 56 196 55 104-1 190-22 189-62C392 26 300 8 214 12"/></svg>'
+    attr = f' data-t="{text}"' if kind == "box" else ""
+    return f'<span class="gx-m gx-m--{kind}"{attr}>{text}{extra}</span>'
+
+
+def names(text, *who):
+    cur = "".join(f'<span class="gx-cur" aria-hidden="true" style="{st}"><svg viewBox="0 0 16 16"><path d="M1.5 1.5l12 4.6-5.3 2.1-2.1 5.3z"/></svg><b data-n="{n}"></b></span>' for n, st in who)
+    return f'<span class="gx-m gx-m--names">{text}{cur}</span>'
 
 
 def header(active):
@@ -940,6 +966,14 @@ def photo(n, sizes, lazy=True):
             f'width="{w}" height="{h}"{" loading=" + chr(34) + "lazy" + chr(34) if lazy else ""} decoding="async">')
 
 
+SUITS = {  # drawn, so no phone swaps them for emoji
+    "heart": "M10 17.6C4.2 13.3 1.8 10.2 1.8 7a4.2 4.2 0 0 1 8.2-1.5A4.2 4.2 0 0 1 18.2 7c0 3.2-2.4 6.3-8.2 10.6z",
+    "spade": "M10 1.6c4.6 4.2 8 6.7 8 10.1a3.7 3.7 0 0 1-6.7 2.2c.2 2 .9 3.4 2.2 4.5h-7c1.3-1.1 2-2.5 2.2-4.5A3.7 3.7 0 0 1 2 11.7C2 8.3 5.4 5.8 10 1.6z",
+    "diamond": "M10 1.2 17.2 10 10 18.8 2.8 10z",
+    "club": "M10 1.6a4 4 0 0 1 3.3 6.3 4 4 0 1 1-1.9 6.5c.2 1.6.9 2.9 2.1 4h-7c1.2-1.1 1.9-2.4 2.1-4a4 4 0 1 1-1.9-6.5A4 4 0 0 1 10 1.6z",
+}
+
+
 def deck(uid="deck"):
     from urllib.parse import quote
     cards, idx = "", ""
@@ -952,11 +986,13 @@ def deck(uid="deck"):
         media = f'<img src="/assets/img/svc/photo-{i + 1}-360.webp" srcset="/assets/img/svc/photo-{i + 1}-360.webp 360w, {art} 720w" sizes="324px" alt="{SVC_ALT[i]}" width="{SVC_DIM[i][0]}" height="{SVC_DIM[i][1]}" loading="lazy" decoding="async">'
         if vid:
             media += f'<video muted loop playsinline preload="none" poster="{art}" data-src="{vid}" aria-hidden="true"></video>'
-        cards += f'''<li class="gx-card{" gx-card--photo" if is_photo else ""}" data-name="{n} {name}">
+        suit = ("spade", "heart", "club", "diamond")[i % 4]
+        pip = f'<b>{"A" if i == 0 else i + 1}</b><svg viewBox="0 0 20 20"><path d="{SUITS[suit]}"/></svg>'
+        cards += f'''<li class="gx-card gx-card--{suit}{" gx-card--photo" if is_photo else ""}" data-name="{n} {name}">
   <div class="gx-card__in">
     <button class="gx-card__face gx-card__front" type="button" data-flip aria-pressed="false" aria-label="{name}: see what's included">
       <span class="gx-card__media">{media}</span>
-      <span class="gx-card__cover" aria-hidden="true"></span>
+      <span class="gx-card__pip" aria-hidden="true">{pip}</span><span class="gx-card__pip gx-card__pip--end" aria-hidden="true">{pip}</span>
       <span class="gx-card__txt">
         <span class="gx-card__name">{name}</span>
         <span class="gx-card__desc">{SVC_SHORT[sid]}.</span>
@@ -966,6 +1002,7 @@ def deck(uid="deck"):
       <p class="gx-card__name">{name}</p>
       <ul role="list">{lis}</ul>
       <div class="gx-card__row"><a class="gx-card__ask" href="/contact/?service={q}">Ask about this</a><button class="gx-card__flip" type="button" data-flip aria-pressed="true">Back</button></div>
+      <span class="gx-card__cover" aria-hidden="true"></span>
     </div>
   </div>
 </li>'''
@@ -984,14 +1021,7 @@ def deck(uid="deck"):
 
 
 def company_cards():
-    """A sample event day, with the company responsible for each line, beside the three companies."""
-    day = [
-        ("06:00", "Crew call &amp; site build", "Ground operations, staging, AV", "gcs"),
-        ("07:30", "Branding goes live", "Signage &amp; apparel, made in-house", "gbi"),
-        ("08:00", "Accreditation opens", "Delegate registration &amp; protocol", "gcs"),
-        ("09:30", "Opening plenary", "Stage &amp; technical direction", "gcs"),
-        ("17:30", "Breakdown &amp; recovery", "Banners, lanyards, fabric collected", "gla"),
-    ]
+    """The three companies, side by side."""
     cos = [
         ("gcs", "/assets/brand-lion.png", "Gallant Corporate Services",
          "Runs the whole event: planning, logistics, suppliers, the day itself and the closeout report.", "/group/", "Who does what"),
@@ -1000,18 +1030,11 @@ def company_cards():
         ("gla", "/assets/gla-logo-clean.png", "Gallant Loop Africa",
          "Recovers banners, lanyards and fabric after the event and remakes them, with ESG results you can report.", "/divisions/#gla", "How recovery works"),
     ]
-    rows = "".join(f'<li><time>{t}</time><div><p class="gx-run__what">{w}</p><p class="gx-run__how">{s}</p></div>{tag(k)}</li>' for t, w, s, k in day)
     firms = "".join(
         f'<article class="gx-firm"><span class="gx-firm__logo">{pic(logo, name + " logo", h=40)}</span><div><h3 class="gx-firm__name">{name}</h3>'
         f'<p class="gx-firm__desc">{desc}</p><a class="text-link" href="{href}">{cta}</a></div></article>'
         for k, logo, name, desc, href, cta in cos)
-    return f'''<div class="gx-day">
-      <figure class="gx-run">
-        <figcaption><span>Running order</span><span>Sample event day</span></figcaption>
-        <ol role="list">{rows}</ol>
-      </figure>
-      <div class="gx-firms">{firms}</div>
-    </div>'''
+    return f'<div class="gx-firms">{firms}</div>'
 
 
 # =========================================================================== PAGES
@@ -1028,19 +1051,15 @@ def build_home():
         ("ESG results you can report", "Gallant Loop Africa recovers banners, lanyards and fabric after the event and remakes them, with outcomes you can put in a report."),
     ]
     feats = "".join(f'<li><div><h3 class="h4">{t}</h3><p>{d}</p></div></li>' for i, (t, d) in enumerate(reasons))
-    main = f'''<section class="gx-hero" aria-labelledby="hero-title">
-  <picture class="gx-hero__photo">
-    <source media="(max-width: 700px)" srcset="/assets/img/hero-tall.webp">
-    <img src="/assets/img/hero-1280.webp" srcset="/assets/img/hero-1280.webp 1280w, /assets/img/hero-2000.webp 2000w" sizes="100vw" alt="Ballroom set with round tables and gold chairs under chandeliers" width="2000" height="1292" fetchpriority="high">
-  </picture>
-  <div class="gx-hero__inner">
-    <h1 class="gx-hero__h" id="hero-title">The events institutions are judged by</h1>
-    <div class="gx-hero__side">
-      <p class="gx-hero__lead">Planning, branding and on-site delivery under one contract, in Nairobi and Juba.</p>
-      <a class="gx-hero__go" href="/contact/">Get a proposal</a>
-    </div>
-  </div>
-  <a class="gx-scroll" href="#clients" aria-label="Scroll down"><span class="gx-scroll__mouse" aria-hidden="true"><i></i></span></a>
+    main = f'''<section class="gx-hero" aria-labelledby="hero-title" data-hero>
+  <h1 class="gx-hero__h" id="hero-title"><span class="gx-l"><span class="gx-t" style="--d:3">Great</span> <span class="gx-t" style="--d:1">events</span></span> <span class="gx-l"><span class="gx-t" style="--d:2">are</span> <span class="gx-chip" aria-hidden="true"><img class="is-on" src="/assets/img/chip-planning.webp" alt="" width="432" height="240" data-chip="planning"><img src="/assets/img/chip-delivery.webp" alt="" width="432" height="240" data-chip="delivery" loading="lazy"><img src="/assets/img/chip-branding.webp" alt="" width="432" height="240" data-chip="branding" loading="lazy"><img src="/assets/img/chip-teamwork.webp" alt="" width="432" height="240" data-chip="teamwork" loading="lazy"></span> <span class="gx-t" style="--d:0">built</span> <span class="gx-t" style="--d:3">on</span></span> <span class="gx-l"><span class="gx-t" style="--d:1">great</span> <span class="gx-slot" data-slot><span class="gx-w gx-w--planning is-on">planning</span></span></span></h1>
+  <a class="gx-hero__go" href="/contact/">Get a proposal</a>
+  <ul class="gx-hero__links" role="list">
+    <li><a class="is-now" data-for="planning" href="/services/#svc-1">Planning {ARROW}</a></li>
+    <li><a data-for="delivery" href="/services/#svc-4">Delivery {ARROW}</a></li>
+    <li><a data-for="branding" href="/services/#svc-5">Branding {ARROW}</a></li>
+  </ul>
+  <button class="gx-hero__pause" type="button" data-hero-pause hidden aria-pressed="false" aria-label="Pause the animation"><i></i></button>
 </section>
 
 <section class="logos" id="clients" aria-labelledby="clients-title">
@@ -1053,17 +1072,21 @@ def build_home():
 <section class="section" aria-labelledby="group-title">
   <div class="container">
     <div class="gx-head2">
-      <h2 class="h2" id="group-title">Three companies, one contract, one team answerable for the day</h2>
+      <h2 class="h2" id="group-title">Three companies, <span style="white-space:nowrap">{m("ring", "one contract")},</span> one team answerable for the day</h2>
       <p class="lead">Most agencies stitch an event together from outside suppliers, and every handover adds cost and risk. Gallant keeps planning, manufacturing and material recovery in-house, so quality, timelines and accountability stay with one team.</p>
     </div>
     {company_cards()}
   </div>
 </section>
 
+<section class="gx-run-text" data-run-text>
+  <div class="gx-run-text__pin"><p class="gx-run-text__line">One team plans it, builds it, runs it on the day and clears up after</p></div>
+</section>
+
 <section class="section gx-stats-sec" aria-labelledby="reach-title">
   <div class="container">
     <div class="gx-nums-head">
-      <h2 class="h2" id="reach-title">Two countries, and a production floor of our own</h2>
+      <h2 class="h2" id="reach-title">{names("Two countries, and a production floor of our own", ("Nairobi", "--k:#5b4ff0;--x:91%;--y:2%;--w:.3s"), ("Juba", "--k:#d9601a;--x:101%;--y:56%;--w:.5s"))}</h2>
       <p class="lead">A decade of production experience, working for institutions that cannot afford a bad day.</p>
     </div>
     <dl class="gx-nums">
@@ -1077,7 +1100,7 @@ def build_home():
 <section class="section gx-deck-sec" aria-labelledby="svc-title">
   <div class="container">
     <div class="gx-head2">
-      <h2 class="h2" id="svc-title">Hire us for one service, or all eight</h2>
+      <h2 class="h2" id="svc-title">Hire us for {m("box", "one service")} or all eight</h2>
       <p class="lead">The same team runs a single workstream or the whole production. Flip a card to see what's included.</p>
     </div>
     {deck()}
@@ -1088,7 +1111,7 @@ def build_home():
   <div class="container">
     <div class="section-head">
       <div>
-        <h2 class="h2" id="process-title">How we run an event, from concept to closeout</h2>
+        <h2 class="h2" id="process-title">How we run an event, from concept to {m("hl", "closeout")}</h2>
       </div>
       <p class="lead">Five stages, one accountable team. You always know what happens next, who owns it and what it costs.</p>
     </div>
@@ -1099,7 +1122,7 @@ def build_home():
 <section class="section" aria-labelledby="why-title">
   <div class="container split">
     <div>
-      <h2 class="h2" id="why-title">What you get from one contract</h2>
+      <h2 class="h2" id="why-title">What you get from {m("ring", "one contract")}</h2>
       <p class="lead mt-m">The same disciplined delivery for a government convening or a corporate launch, and fewer moving parts for you to manage.</p>
       <div class="btn-row mt-l"><a class="gx-pill" href="/contact/">Brief us on your event</a></div>
     </div>
@@ -1128,9 +1151,13 @@ def build_group():
         ("Apparel, signage &amp; branding", ["gbi", "gcs"]), ("Brand activations &amp; experiences", ["gcs", "gbi"]),
         ("Sustainable event solutions", ["gla", "gcs"]), ("Upcycling &amp; ESG reporting", ["gla", "gcs"]), ("Financial reporting &amp; closeout", ["gcs"]),
     ]
-    trs = "".join(
-        f'<tr><th scope="row">{n}</th><td>{tag(ks[0])}{"".join(tag(k, soft=True) for k in ks[1:])}</td></tr>'
-        for i, (n, ks) in enumerate(rows))
+    def owner(ks):
+        return f"led by {BY[ks[0]]}" + (f", with {BY[ks[1]]}" if len(ks) > 1 else "")
+    caps = "".join(
+        f'<li class="cap cap--{ks[0]}" data-by="{" ".join(ks)}"><span class="cap__n">{n}</span><i aria-hidden="true"></i><span class="visually-hidden">, {owner(ks)}</span></li>'
+        for n, ks in rows)
+    who = "".join(f'<label class="pick pick--{k}"><input type="radio" name="who" value="{k}"{" checked" if k == "all" else ""}><span>{"<i></i>" if k != "all" else ""}{t}</span></label>'
+                  for k, t in (("all", "Everyone"), ("gcs", "Corporate Services"), ("gbi", "Branding International"), ("gla", "Loop Africa")))
     reasons = [
         ("The one-roof advantage", "Event management, in-house manufacturing and sustainability combined, reducing supply-chain risk and giving clients a single point of accountability."),
         ("Procurement and compliance ready", "Structured for public procurement, with budgeting, payment tracking and audit-ready closeout documentation on every project."),
@@ -1143,7 +1170,7 @@ def build_group():
   <div class="container">
     <p class="eyebrow">About Gallant</p>
     <div class="page-hero__grid">
-      <h1 class="h1" id="pg-title">A single accountable partner, from first concept to final report</h1>
+      <h1 class="h1" id="pg-title">A single accountable partner, from first concept to {m("hl", "final report")}</h1>
       <div>
         <p class="lead">Gallant Corporate Services Ltd is a Nairobi-based holding company delivering event production, brand experiences and public-sector convenings across Kenya and East Africa.</p>
         <a class="link-arrow mt-m" href="/contact/">Talk to the team {ARROW}</a>
@@ -1200,12 +1227,10 @@ def build_group():
       </div>
       <p class="lead">Every capability an event needs, mapped to the entity that owns it. One team coordinates all three.</p>
     </div>
-    <div class="table-wrap">
-      <table class="cap-table">
-        <caption class="visually-hidden">Capabilities and the Gallant entity that leads each one</caption>
-        <thead><tr><th scope="col">Capability</th><th scope="col" style="text-align:right">Led by · supported by</th></tr></thead>
-        <tbody>{trs}</tbody>
-      </table>
+    <div class="caps-box" data-caps>
+      <fieldset class="picks"><legend class="visually-hidden">Show who leads what</legend>{who}</fieldset>
+      <ul class="caps" role="list">{caps}</ul>
+      <p class="caps__key" aria-live="polite" data-caps-key>The dot shows who leads. Pick a company to see its part.</p>
     </div>
   </div>
 </section>
@@ -1243,65 +1268,49 @@ def build_group():
          "group", main, crumbs=[("The Group", "/group/")], page_type="AboutPage")
 
 
+SVC_WORD = ["Strategy", "Conferences", "Activations", "Logistics", "Branding", "Sustainability", "Suppliers", "Reporting"]
+
+
 def build_services():
-    nav = "".join(f'<li><a href="#{s[0]}">{s[1]}</a></li>' for i, s in enumerate(SVC_H))
-    arts = ""
+    from urllib.parse import quote
+    rows = shots = ""
     for i, (sid, name, desc, bullets, by) in enumerate(SVC_H):
         lis = "".join(f"<li>{b}</li>" for b in bullets)
-        from urllib.parse import quote
-        arts += f'''<article class="svc{" svc--loop" if by == "gla" else ""}" id="{sid}" aria-labelledby="{sid}-t">
-  <div class="svc__photo">{photo(i + 1, "(max-width: 900px) 92vw, 460px")}</div>
-  <div class="svc__text">
-    <h3 class="svc__title" id="{sid}-t">{name}</h3>
-    <p class="svc__desc">{desc}</p>
-    <ul class="svc__points" role="list">{lis}</ul>
-    <div class="svc__foot"><a class="gx-pill" href="/contact/?service={quote(name.replace("&amp;", "&"))}">Request this service</a>{tag(by, "Led by " + BY[by])}</div>
+        shots += f'<figure{" class=\"is-on\"" if i == 0 else ""} data-shot="{sid}">{photo(i + 1, "(max-width: 900px) 1px, 460px")}<figcaption>{name}</figcaption></figure>'
+        rows += f'''<details class="sv" id="{sid}" name="service">
+  <summary><h2 class="sv__word">{SVC_WORD[i]}</h2><span class="sv__plus" aria-hidden="true"></span></summary>
+  <div class="sv__more">
+    <div class="sv__photo">{photo(i + 1, "(max-width: 900px) 92vw, 1px")}</div>
+    <h3 class="sv__name">{name}</h3>
+    <p class="sv__desc">{desc}</p>
+    <ul class="sv__points" role="list">{lis}</ul>
+    <div class="sv__foot"><a class="gx-pill" href="/contact/?service={quote(name.replace("&amp;", "&"))}">Request this service</a>{tag(by, "Led by " + BY[by])}</div>
   </div>
-</article>'''
+</details>'''
     svc_ld = {"@type": "ItemList", "@id": SITE + "/services/#list", "name": "Gallant event services", "itemListElement": [
         {"@type": "ListItem", "position": i + 1, "item": {"@type": "Service", "@id": SITE + "/services/#" + s[0], "name": s[1], "description": s[2],
                                                           "serviceType": s[1], "provider": {"@id": SITE + "/#org"},
                                                           "areaServed": [{"@type": "Country", "name": "Kenya"}, {"@type": "Country", "name": "South Sudan"}]}}
         for i, s in enumerate(SERVICES)]}
-    main = f'''<section class="page-hero" aria-labelledby="pg-title">
+    main = f'''<section class="sv-page" aria-labelledby="pg-title">
   <div class="container">
-    <p class="eyebrow">Services</p>
-    <div class="page-hero__grid">
-      <h1 class="h1" id="pg-title">The full event lifecycle, or any single workstream</h1>
-      <div>
-        <p class="lead">From first concept to final report, our scope covers the full event lifecycle. Engage us for one workstream, or the complete production.</p>
-        <a class="link-arrow mt-m" href="#process">See how we work {icon("down")}</a>
-      </div>
-    </div>
-    <div class="pillars mt-xl">
-      <div class="pillar"><h2 class="h4">One accountable partner</h2><p>One team owns planning, production and reporting. No finger-pointing between suppliers when it matters most.</p></div>
-      <div class="pillar"><h2 class="h4">In-house manufacturing &amp; branding</h2><p>Apparel, signage and branding made under our own roof: fewer failure points, tighter timelines, protected quality.</p></div>
-      <div class="pillar"><h2 class="h4">Audit-ready closeout on every project</h2><p>Budgets tracked, suppliers reconciled, documentation that satisfies whoever signs off.</p></div>
+    <div class="sv-meta"><h1 id="pg-title">Event services in Nairobi and Juba</h1><p>Hire us for one, or all eight</p><a href="#process">How we work</a></div>
+    <div class="sv-grid" data-services>
+      <div class="sv-shots" aria-hidden="true">{shots}</div>
+      <div class="sv-list">{rows}</div>
     </div>
   </div>
 </section>
 
-<section class="section" style="padding-top:clamp(40px,5vw,72px)" aria-labelledby="all-svc">
-  <h2 class="visually-hidden" id="all-svc">All services</h2>
-  <div class="container svc-layout">
-    <nav class="svc-nav" aria-label="Services on this page">
-      <p>On this page</p>
-      <ol role="list">{nav}</ol>
-      <a class="btn btn--primary btn--block mt-m" href="/contact/">Request a proposal</a>
-    </nav>
-    <div>{arts}</div>
-  </div>
-</section>
-
-<section class="section section--ink" id="process" aria-labelledby="process-title">
+<section class="section section--paper-2" id="process" aria-labelledby="process-title">
   <div class="container">
     <div class="section-head">
       <div>
-        <h2 class="h2" id="process-title">How we run an event, from concept to closeout</h2>
+        <h2 class="h2" id="process-title">How we run an event, from concept to {m("hl", "closeout")}</h2>
       </div>
       <p class="lead">Five stages, one accountable team. Join at any stage or hand us the whole thing.</p>
     </div>
-    {process_block(True)}
+    {process_block()}
   </div>
 </section>'''
     page("/services/", "Event Services in Nairobi & East Africa | Gallant",
@@ -1317,75 +1326,46 @@ def build_divisions():
   <path d="M 228 62 A 140 140 0 0 1 332 236" fill="none" stroke="#1e5b3e" stroke-width="3" marker-end="url(#ah)"/>
   <path d="M 300 300 A 140 140 0 0 1 100 300" fill="none" stroke="#1e5b3e" stroke-width="3" marker-end="url(#ah)"/>
   <path d="M 68 236 A 140 140 0 0 1 172 62" fill="none" stroke="#1e5b3e" stroke-width="3" marker-end="url(#ah)"/>
-  <g font-family="Archivo, sans-serif" text-anchor="middle">
+  <g font-family="Inter, sans-serif" text-anchor="middle">
     <circle cx="200" cy="60" r="40" fill="#1e5b3e"/><text x="200" y="66" fill="#fff" font-size="16" font-weight="600">Recover</text>
     <circle cx="321" cy="270" r="40" fill="#1e5b3e"/><text x="321" y="276" fill="#fff" font-size="16" font-weight="600">Remake</text>
     <circle cx="79" cy="270" r="40" fill="#1e5b3e"/><text x="79" y="276" fill="#fff" font-size="16" font-weight="600">Report</text>
   </g>
   <image href="/assets/gla-logo-clean.png" x="146" y="160" width="108" height="97"/>
 </svg>'''
-    main = f'''<section class="page-hero" aria-labelledby="pg-title">
-  <div class="container">
-    <p class="eyebrow">Divisions</p>
-    <div class="page-hero__grid">
-      <h1 class="h1" id="pg-title">Manufacturing and sustainability, under one roof</h1>
-      <div>
-        <p class="lead">Two operating divisions give Gallant reach most agencies lack: a manufacturing arm for our own branding, apparel and signage, and a circular economy division that turns used event materials into new products.</p>
-        <div class="btn-row mt-m"><a class="btn btn--ghost" href="#gbi">Branding International</a><a class="btn btn--ghost" href="#gla">Loop Africa</a></div>
-      </div>
-    </div>
-  </div>
-</section>
+    led = "".join(f'<li><a href="/services/#{x[0]}">{x[1]}</a></li>' for x in SVC_H if x[4] == "gcs")
 
-<section class="section" id="gbi" aria-labelledby="gbi-title" style="padding-top:clamp(32px,4vw,56px)">
-  <div class="container">
-    <div class="division__head">
-      <div><p class="eyebrow">In-house manufacturing</p><h2 class="h1" id="gbi-title" style="font-size:clamp(36px,5vw,72px)">Gallant Branding International</h2></div>
-      {pic("/assets/gbi-lockup.png", "Gallant Branding International logo", h=72)}
-    </div>
-    <div class="split split--even">
-      <div class="panel">
-        <div class="panel__top"><span>Production floor</span><span>56 Nanyuki Road</span></div>
-        <p class="panel__big">Designed in the boardroom, delivered on site</p>
-        <ul class="panel__tiles" role="list"><li>Industrial apparel</li><li>Large-format signage</li><li>Corporate branding</li></ul>
-      </div>
-      <div>
-        <h3 class="h3">One floor makes everything your delegates see</h3>
-        <p class="body mt-m">Outsourcing critical branding adds risk to cost, quality and timelines. Gallant Branding International removes it by keeping manufacturing in-house, with over a decade of experience producing industrial apparel, large-format signage and corporate branding, on time and on budget.</p>
-        <p class="body">For procurement officers and brand managers, that means fewer points of failure, and one party accountable for everything delegates and the public see.</p>
-        <dl class="mini-stats">
-          <div><dt>Years of in-house production</dt><dd>10+</dd></div>
-          <div><dt>Product lines under one roof</dt><dd>3</dd></div>
-          <div><dt>Accountable party, end to end</dt><dd>1</dd></div>
-        </dl>
-        <ul class="chips" role="list"><li>Industrial apparel</li><li>Large-format signage</li><li>Corporate branding</li><li>Embroidery &amp; finishing</li></ul>
-        <div class="btn-row mt-l"><a class="btn btn--primary" href="/contact/?service=Branded%20apparel%2C%20signage%20%26%20merchandise">Get a branding quote</a></div>
-      </div>
-    </div>
-  </div>
-</section>
+    def facts(*rows):
+        return '<dl class="dir__facts">' + "".join(f"<div><dt>{k}</dt><dd>{v}</dd></div>" for k, v in rows) + "</dl>"
 
-<section class="section section--paper-2 division--loop" id="gla" aria-labelledby="gla-title">
+    def row(cid, name, role, does, visual, title, body, side, cta, href):
+        return f'''<details class="dir" id="{cid}" name="company">
+  <summary><h2 class="dir__name">{name}</h2><span class="dir__role">{role}</span><span class="dir__does">{does}</span><span class="dir__plus" aria-hidden="true"></span></summary>
+  <div class="dir__more">
+    <div class="dir__pic">{visual}</div>
+    <div class="dir__say"><h3>{title}</h3>{body}<a class="gx-pill" href="{href}">{cta}</a></div>
+    <div class="dir__side">{side}</div>
+  </div>
+</details>'''
+    size = "(max-width: 860px) 92vw, 380px"
+    rows = row("gcs", "Corporate Services", "Event production", "Plans and runs the event", photo(1, size),
+               "The team that answers for the day",
+               "<p>Gallant Corporate Services runs the whole event: planning, logistics, suppliers, the day itself and the closeout report.</p>",
+               facts(("Offices", "Nairobi CBD<br>Juba"), ("Leads", f'<ul role="list">{led}</ul>')), "Request a proposal", "/contact/")
+    rows += row("gbi", "Branding International", "Manufacturing", "Makes what delegates see", photo(5, size),
+                "One floor makes everything your delegates see",
+                "<p>Outsourcing critical branding adds risk to cost, quality and timelines. Gallant Branding International removes it by keeping manufacturing in-house.</p><p>For procurement officers and brand managers, that means fewer points of failure, and one party accountable for everything delegates and the public see.</p>",
+                facts(("Production floor", "56 Nanyuki Road,<br>Industrial Area, Nairobi"), ("In-house production", "10+ years"), ("Makes", '<ul role="list"><li>Industrial apparel</li><li>Large-format signage</li><li>Corporate branding</li><li>Embroidery &amp; finishing</li></ul>')),
+                "Get a branding quote", "/contact/?service=Branded%20apparel%2C%20signage%20%26%20merchandise")
+    rows += row("gla", "Loop Africa", "Circular economy", "Remakes what is left over", f'<div class="dir__loop">{loop_svg}</div>',
+                "Every event leaves materials behind. We put them back to work",
+                "<p>Gallant Loop Africa upcycles post-use banners, lanyards, stage fabrics and signage into new delegate kits and corporate products.</p><p>For clients and donors with ESG targets, it turns disposal cost into a measurable, reportable advantage.</p>",
+                facts(("Recover", "Post-use materials collected on site"), ("Remake", "Upcycled into kits and products"), ("Report", "Measurable ESG outcomes documented")),
+                "Plan a sustainable event", "/contact/?service=Sustainable%20event%20solutions")
+    main = f'''<section class="sv-page" aria-labelledby="pg-title">
   <div class="container">
-    <div class="division__head">
-      <div><p class="eyebrow eyebrow--loop">Circular economy</p><h2 class="h1" id="gla-title" style="font-size:clamp(36px,5vw,72px)">Gallant Loop Africa</h2></div>
-      {pic("/assets/gla-lockup.png", "Gallant Loop Africa, Engineering Circular Futures", h=72)}
-    </div>
-    <div class="split split--even">
-      <div>
-        <h3 class="h3">Every event leaves materials behind. We put them back to work</h3>
-        <p class="body mt-m">Events are resource-heavy. Gallant Loop Africa is our circular economy division, built to change that, upcycling post-use banners, lanyards, stage fabrics and signage into new delegate kits and corporate products.</p>
-        <p class="body">For clients and donors with ESG targets, Gallant Loop Africa turns disposal cost into a measurable, reportable advantage.</p>
-        <ol class="loop-steps" role="list">
-          <li><span>Step 1</span><strong>Recover</strong><p>Post-use materials collected on site</p></li>
-          <li><span>Step 2</span><strong>Remake</strong><p>Upcycled into kits and products</p></li>
-          <li><span>Step 3</span><strong>Report</strong><p>Measurable ESG outcomes documented</p></li>
-        </ol>
-        <ul class="chips" role="list"><li>Upcycled delegate kits</li><li>Eco-conscious décor</li><li>Reportable ESG</li></ul>
-        <div class="btn-row mt-l"><a class="btn btn--primary" href="/contact/?service=Sustainable%20event%20solutions">Plan a sustainable event</a></div>
-      </div>
-      <div class="loop-diagram">{loop_svg}</div>
-    </div>
+    <div class="sv-meta"><h1 id="pg-title">Gallant companies and divisions</h1><p>Three companies under one roof</p><a href="/group/">About the group</a></div>
+    <div class="dirs" data-dirs>{rows}</div>
   </div>
 </section>'''
     gbi = dict(ORG["subOrganization"][0]); gbi["parentOrganization"] = {"@id": SITE + "/#org"}
@@ -1396,84 +1376,89 @@ def build_divisions():
 
 
 def build_contact():
-    opts = ["Conference or MICE", "Public-sector convening", "Brand activation or launch", "AGM or corporate event",
-            "Branding, apparel & signage", "Sustainable events", "Something else"]
-    svc_opts = "".join(f'<option value="{esc(o)}">{esc(o)}</option>' for o in opts)
-    svc_opts += '<optgroup label="Specific services">' + "".join(f'<option value="{esc(s[1])}">{esc(s[1])}</option>' for s in SERVICES) + "</optgroup>"
+    opts = [("Conference or MICE", "a conference"), ("Public-sector convening", "a public-sector meeting"), ("Brand activation or launch", "a brand launch"),
+            ("AGM or corporate event", "an AGM"), ("Branding, apparel & signage", "branding and apparel"), ("Sustainable events", "a sustainable event"), ("Something else", "something else")]
+    kes = [("Under KSh 1M", "Under KSh 1M"), ("KSh 1M to 5M", "KSh 1M to 5M"), ("KSh 5M to 20M", "KSh 5M to 20M"), ("Over KSh 20M", "Over KSh 20M"),
+           ("Donor-funded, to be confirmed", "Donor-funded"), ("", "I'd rather not say")]
+    svc_pills = "".join(f'<label class="pick"><input type="radio" name="service" value="{esc(v)}"{" id=\"f-service\" required aria-describedby=\"f-service-err\"" if i == 0 else ""}><span><i></i>{t}</span></label>' for i, (v, t) in enumerate(opts))
+    kes_pills = "".join(f'<label class="pick"><input type="radio" name="budget" value="{esc(v)}"{" checked" if not v else ""}><span><i></i>{t}</span></label>' for v, t in kes)
+    from urllib.parse import quote_plus
+    ids = ["nairobi-cbd", "nairobi-industrial-area", "juba"]
     offices = "".join(
-        f'''<article class="office" id="{["nairobi-cbd", "nairobi-industrial-area", "juba"][i]}">
-  <p class="office__city">{o[1]}</p>
-  <h3 class="office__name">{o[0]}</h3>
-  <address>{o[2]}<br>{o[3]}</address>
-  <a class="link-arrow" href="https://www.google.com/maps/search/?api=1&amp;query={o[4].replace(" ", "+").replace(",", "%2C")}" rel="noopener" target="_blank">Open in Google Maps {ARROW}<span class="visually-hidden"> (opens in a new tab)</span></a>
-</article>''' for i, o in enumerate(OFFICES))
-    main = f'''<section class="page-hero" aria-labelledby="pg-title" style="padding-bottom:clamp(40px,5vw,64px)">
+        f'''<label class="spot" id="{ids[i]}"><input type="radio" name="spot" value="{esc(o[4])}"{" checked" if i == 0 else ""}><span class="spot__b"><i aria-hidden="true"></i><span><small>{o[1]}</small><b>{o[0]}</b><span>{o[2]}, {o[3]}</span></span></span></label>''' for i, o in enumerate(OFFICES))
+    links = "".join(f'<li><a class="text-link" href="https://www.google.com/maps/dir/?api=1&amp;destination={quote_plus(o[4])}" rel="noopener" target="_blank">Directions to {o[0]}</a></li>' for o in OFFICES)
+    ways = "".join(f'<label class="pick"><input type="radio" name="way" value="{v}"{" checked" if i == 0 else ""}><span>{t}</span></label>' for i, (v, t) in enumerate([("driving", "Drive"), ("transit", "Bus"), ("walking", "Walk")]))
+    main = f'''<section class="ct" aria-labelledby="pg-title">
   <div class="container">
-    <p class="eyebrow">Contact</p>
-    <div class="page-hero__grid">
-      <h1 class="h1" id="pg-title">Let's talk about your event</h1>
-      <p class="lead">Tell us the objective and the date. We will come back with a scope, a budget and a plan, usually within two working days.</p>
-    </div>
-  </div>
-</section>
-
-<section class="section" style="padding-top:0" aria-label="Enquiry form and direct contacts">
-  <div class="container contact-grid">
-    <div class="form-card">
-      <form id="enquiry-form" action="https://formsubmit.co/{EMAIL}" method="POST" data-endpoint="{FORM_ENDPOINT}" data-mailto="{EMAIL}" novalidate>
-        <h2 class="h3">Request a proposal</h2>
-        <p class="muted mt-s" style="font-size:15px">Fields marked * are required. It takes about a minute.</p>
-        <input type="hidden" name="_subject" value="New enquiry from the website">
-        <input type="hidden" name="_next" value="{SITE}/contact/?sent=1#form-success">
-        <input type="hidden" name="_template" value="table">
-        <div class="hp" aria-hidden="true"><label for="f-hp">Leave this empty</label><input id="f-hp" type="text" name="_honey" tabindex="-1" autocomplete="off"></div>
-        <div class="form-grid">
-          <div class="field"><label for="f-name">Your name *</label><input id="f-name" name="name" type="text" autocomplete="name" required aria-describedby="f-name-err" placeholder="Jane Mwangi"><span class="field__error" id="f-name-err"></span></div>
-          <div class="field"><label for="f-org">Organisation</label><input id="f-org" name="organisation" type="text" autocomplete="organization" placeholder="Institution or company"></div>
-          <div class="field"><label for="f-email">Work email *</label><input id="f-email" name="email" type="email" autocomplete="email" required aria-describedby="f-email-err" placeholder="you@organisation.co.ke"><span class="field__error" id="f-email-err"></span></div>
-          <div class="field"><label for="f-phone">Phone <span class="opt">(optional)</span></label><input id="f-phone" name="phone" type="tel" autocomplete="tel" placeholder="+254 7xx xxx xxx"></div>
-          <div class="field"><label for="f-date">Event date <span class="opt">(if known)</span></label><input id="f-date" name="date" type="date" aria-describedby="f-date-err"><span class="field__error" id="f-date-err"></span></div>
-          <div class="field"><label for="f-budget">Indicative budget <span class="opt">(optional)</span></label>
-            <select id="f-budget" name="budget"><option value="">Prefer not to say</option><option>Under KSh 1M</option><option>KSh 1M to 5M</option><option>KSh 5M to 20M</option><option>Over KSh 20M</option><option>Donor-funded, to be confirmed</option></select></div>
-          <div class="field full"><label for="f-service">What can we help with? *</label><select id="f-service" name="service" required aria-describedby="f-service-err">{svc_opts}</select><span class="field__error" id="f-service-err"></span></div>
-          <div class="field full"><label for="f-msg">A few words about it *</label><textarea id="f-msg" name="message" required aria-describedby="f-msg-err" placeholder="Scope, venue, delegate numbers, anything useful."></textarea><span class="field__error" id="f-msg-err"></span></div>
-          <div class="field full"><label class="consent"><input id="f-consent" name="consent" type="checkbox" value="yes" required aria-describedby="f-consent-err"><span>I agree that Gallant may use these details to respond to my enquiry, as described in the <a class="text-link" href="/privacy/">privacy policy</a>. *</span></label><span class="field__error" id="f-consent-err"></span></div>
-          <div class="full"><button class="btn btn--primary btn--block" type="submit">Send enquiry</button>
-            <p class="form-status" role="status" aria-live="polite"></p>
-            <ul class="assure" role="list"><li>We usually reply within two working days</li></ul>
-          </div>
-        </div>
-      </form>
-      <div class="success-panel" id="form-success" hidden tabindex="-1">
-        {icon("circle-check")}
-        <h2 class="h3">Thank you. Your enquiry is with us</h2>
-        <p class="body mt-s" style="margin-inline:auto">A member of the team will reply within two working days. If your event is urgent, call <a class="text-link" href="tel:{PHONE_KE_TEL}">{PHONE_KE}</a>.</p>
-      </div>
-    </div>
-    <aside aria-labelledby="direct-title">
-      <h2 class="h3" id="direct-title">Prefer to talk directly?</h2>
-      <ul class="contact-list mt-m" role="list">
-        <li><span class="ico">{icon("phone")}</span><div><small>Kenya</small><a href="tel:{PHONE_KE_TEL}">{PHONE_KE}</a></div></li>
-        <li><span class="ico">{icon("phone")}</span><div><small>South Sudan</small><a href="tel:{PHONE_SS_TEL}">{PHONE_SS}</a></div></li>
-        <li><span class="ico">{icon("mail")}</span><div><small>Email</small><a href="mailto:{EMAIL}">{EMAIL}</a></div></li>
+    <div class="ct__top">
+      <div><p class="ct__hi" data-greet>Contact</p>
+      <h1 class="h1" id="pg-title">Let's talk about<br>{m("ring", "your event")}</h1></div>
+      <ul class="ct__call" role="list">
+        <li><a href="tel:{PHONE_KE_TEL}"><span><small>Call Nairobi</small><span data-scramble>{PHONE_KE}</span></span><b aria-hidden="true">{icon("phone")}</b></a></li>
+        <li><a href="tel:{PHONE_SS_TEL}"><span><small>Call Juba</small><span data-scramble>{PHONE_SS}</span></span><b aria-hidden="true">{icon("phone")}</b></a></li>
+        <li><a href="mailto:{EMAIL}"><span><small>Email</small><span data-scramble>{EMAIL}</span></span><b aria-hidden="true">{icon("mail")}</b></a></li>
       </ul>
-      <h2 class="h4 mt-l">What happens next</h2>
-      <ol class="process process--vertical" role="list" style="margin-top:24px">
-        <li><span class="process__dot"></span><h3 class="h4">We read your brief</h3><p>A producer reviews the objective, date and scale.</p></li>
-        <li><span class="process__dot"></span><h3 class="h4">We call you</h3><p>A short conversation to confirm scope and constraints.</p></li>
-        <li><span class="process__dot"></span><h3 class="h4">You get a proposal</h3><p>Scope, budget and plan, aligned to your procurement or brief.</p></li>
-      </ol>
-    </aside>
+    </div>
+    <form class="say" id="enquiry-form" action="https://formsubmit.co/{EMAIL}" method="POST" data-endpoint="{FORM_ENDPOINT}" data-mailto="{EMAIL}" novalidate>
+      <input type="hidden" name="_subject" value="New enquiry from the website">
+      <input type="hidden" name="_next" value="{SITE}/contact/?sent=1#form-success">
+      <input type="hidden" name="_template" value="table">
+      <div class="hp" aria-hidden="true"><label for="f-hp">Leave this empty</label><input id="f-hp" type="text" name="_honey" tabindex="-1" autocomplete="off"></div>
+      <div class="say__row">
+        <span class="say__f"><label for="f-name">Hi! My name is</label><span class="say__in"><input id="f-name" name="name" type="text" autocomplete="name" required aria-describedby="f-name-err" placeholder="Type your name*"><span class="field__error" id="f-name-err"></span></span></span>
+        <span class="say__f"><label for="f-org">and I work at</label><span class="say__in"><input id="f-org" name="organisation" type="text" autocomplete="organization" placeholder="Type your organisation"></span></span>
+      </div>
+      <div class="say__row say__row--pills" role="radiogroup" aria-labelledby="q-service"><span class="say__q" id="q-service">I'm planning</span>{svc_pills}<span class="field__error" id="f-service-err"></span></div>
+      <div class="say__row say__row--pills" role="radiogroup" aria-labelledby="q-budget"><span class="say__q" id="q-budget">My budget is around</span>{kes_pills}</div>
+      <div class="say__row">
+        <span class="say__f"><label for="f-email">Reach me at</label><span class="say__in"><input id="f-email" name="email" type="email" autocomplete="email" required aria-describedby="f-email-err" placeholder="Type your work email*"><span class="field__error" id="f-email-err"></span></span></span>
+        <span class="say__f"><label for="f-phone">or call</label><span class="say__in"><input id="f-phone" name="phone" type="tel" autocomplete="tel" placeholder="Type your phone number"></span></span>
+      </div>
+      <div class="say__row">
+        <span class="say__f say__f--date"><label for="f-date">The date, if I know it, is</label><span class="say__in"><input id="f-date" name="date" type="date" aria-describedby="f-date-err"><span class="field__error" id="f-date-err"></span></span></span>
+      </div>
+      <div class="say__row say__row--more"><label for="f-msg">Here is more about it:</label>
+        <span class="say__in"><textarea id="f-msg" name="message" rows="1" required aria-describedby="f-msg-err" placeholder="Venue, number of guests, anything useful*"></textarea><span class="field__error" id="f-msg-err"></span></span></div>
+      <div class="say__end">
+        <div class="say__ok"><label class="consent"><input id="f-consent" name="consent" type="checkbox" value="yes" required aria-describedby="f-consent-err"><span>I agree that Gallant may use these details to respond to my enquiry, as described in the <a class="text-link" href="/privacy/">privacy policy</a>*</span></label><span class="field__error" id="f-consent-err"></span></div>
+        <div class="say__go"><button class="btn btn--primary send" type="submit"><span class="send__t">Send enquiry</span></button><p class="form-status" role="status" aria-live="polite"></p></div>
+      </div>
+    </form>
+    <div class="success-panel" id="form-success" hidden tabindex="-1">
+      {icon("circle-check")}
+      <h2 class="h2">Thank you. Your enquiry is with us</h2>
+      <p class="body mt-s" style="margin-inline:auto">A member of the team will reply within two working days. If your event is urgent, call <a class="text-link" href="tel:{PHONE_KE_TEL}">{PHONE_KE}</a>.</p>
+    </div>
+    <div class="ct__next">
+      <h2>What happens next</h2>
+      <ol role="list"><li><h3>We read your brief</h3><p>A producer reviews the objective, date and scale.</p></li><li><h3>We call you</h3><p>A short conversation to confirm scope and constraints.</p></li><li><h3>You get a proposal</h3><p>Scope, budget and plan, usually within two working days.</p></li></ol>
+    </div>
   </div>
 </section>
 
-<section class="section section--ink" aria-labelledby="offices-title">
+<section class="section section--paper-2" aria-labelledby="offices-title">
   <div class="container">
     <div class="section-head">
-      <div><h2 class="h2" id="offices-title">Three offices in two countries</h2></div>
+      <div><h2 class="h2" id="offices-title">Three offices in {m("hl", "two countries")}</h2></div>
       <p class="lead">Head office in Nairobi's CBD, a production floor in Industrial Area, and a regional office in Juba.</p>
     </div>
-    <div class="offices">{offices}</div>
+    <div class="map" data-map>
+      <div class="map__side">
+        <fieldset class="spots"><legend class="visually-hidden">Choose an office</legend>{offices}</fieldset>
+        <form class="map__go" data-route>
+          <label for="m-from">Coming from</label>
+          <input id="m-from" type="text" autocomplete="street-address" placeholder="Your area, hotel or airport">
+          <div class="map__ways" role="radiogroup" aria-label="How you are travelling">{ways}</div>
+          <div class="map__btns"><button class="btn btn--primary" type="submit">Show the route</button><a class="text-link" data-open href="https://www.google.com/maps/dir/?api=1&amp;destination={quote_plus(OFFICES[0][4])}" rel="noopener" target="_blank">Open in Google Maps<span class="visually-hidden"> (opens in a new tab)</span></a></div>
+        </form>
+      </div>
+      <div class="map__view">
+        <svg class="map__draw" viewBox="0 0 800 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="800" height="600" fill="#ebe9e4"/><path d="M-20 470C160 430 250 520 420 470s220-120 420-90V620H-20z" fill="#cfe6cf"/><path d="M560-20c-30 120 40 160 10 260s-110 90-130 190-20 140-30 200" fill="none" stroke="#a9d3ee" stroke-width="26"/><g fill="none" stroke="#fff" stroke-linecap="round"><path d="M-20 150 820 250M120-20l90 640M330-20l70 640M680-20 610 620M-20 340l840 60" stroke-width="15"/><path d="M-20 60 820 130M-20 250l840 70M230-20l80 640M480-20l40 640M20-20l60 640M770-20l-50 640M-20 430l840 70M-20 540l840 50" stroke-width="6"/></g><path d="M-20 200C200 190 300 300 470 290S700 170 820 190" fill="none" stroke="#f3cf6a" stroke-width="17"/></svg>
+        <div class="map__ask"><span class="gx-cur map__pin" style="--k:#d62e6a" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M1.5 1.5l12 4.6-5.3 2.1-2.1 5.3z"/></svg><b data-pin>Nairobi, CBD</b></span>
+        <button class="btn btn--primary" type="button" data-show-map>Open the live map</button><p>Loads Google Maps, which sets its own cookies</p></div>
+      </div>
+      <noscript><ul>{links}</ul></noscript>
+    </div>
   </div>
 </section>'''
     page("/contact/", "Contact Gallant Corporate Services | Nairobi & Juba",
@@ -1544,8 +1529,8 @@ def build_brand():
   <div class="container">
     <h2 class="h2" id="type-title">Typography</h2>
     <div class="type-specimen mt-l">
-      <div class="card"><p class="eyebrow eyebrow--plain">Display &amp; headlines · Archivo SemiBold</p><p class="specimen-display" aria-hidden="true">Aa Bb Cc 0123</p><p class="body">One semibold weight with tight tracking for headlines. Sentence case, never all-caps shouting.</p></div>
-      <div class="card"><p class="eyebrow eyebrow--plain">Body &amp; labels · Archivo Regular</p><p class="specimen-body" aria-hidden="true">Aa Bb Cc 0123</p><p class="body">One typeface, used with discipline: a quieter weight for body copy, labels, figures and captions, the connective tissue of every layout.</p></div>
+      <div class="card"><p class="eyebrow eyebrow--plain">Display &amp; headlines · Inter Display Medium</p><p class="specimen-display" aria-hidden="true">Aa Bb Cc 0123</p><p class="body">One semibold weight with tight tracking for headlines. Sentence case, never all-caps shouting.</p></div>
+      <div class="card"><p class="eyebrow eyebrow--plain">Body &amp; labels · Inter Regular</p><p class="specimen-body" aria-hidden="true">Aa Bb Cc 0123</p><p class="body">One typeface, used with discipline: a quieter weight for body copy, labels, figures and captions, the connective tissue of every layout.</p></div>
     </div>
   </div>
 </section>
@@ -1648,12 +1633,13 @@ def build_legal():
     cookies = f'''
 <p>This policy explains how gallant-group.com uses cookies and similar technologies.</p>
 <h2>The short version</h2>
-<p>This website does not set any cookies. It does not use analytics, advertising or social-media tracking, so there is nothing to consent to and no cookie banner.</p>
+<p>This website does not set any cookies of its own. It does not use analytics, advertising or social-media tracking, so there is no cookie banner. The one exception is the Google map on our contact page, which loads only when you choose to open it.</p>
 <h2>What we do use</h2>
 <table><thead><tr><th>Technology</th><th>Purpose</th><th>Stored on your device?</th></tr></thead><tbody>
 <tr><td>Self-hosted font and styles</td><td>Display the website. Served from our own domain, not from Google or another font service.</td><td>Browser cache only</td></tr>
 <tr><td>Enquiry form</td><td>When you press “Send enquiry”, your form details are sent to FormSubmit (formsubmit.co), which forwards them to our inbox.</td><td>No</td></tr>
-<tr><td>Links to maps and social networks</td><td>Open Google Maps, X, Instagram, Facebook or LinkedIn in a new tab. Those sites set their own cookies under their own policies once you visit them.</td><td>Only on those sites</td></tr>
+<tr><td>Google Maps</td><td>Show our offices and your route on the contact page. The map loads only after you open it; Google then sets its own cookies and receives any starting point you type.</td><td>Only if you open the map</td></tr>
+<tr><td>Links to social networks</td><td>Open X, Instagram, Facebook or LinkedIn in a new tab. Those sites set their own cookies under their own policies once you visit them.</td><td>Only on those sites</td></tr>
 </tbody></table>
 <h2>Managing cookies</h2>
 <p>You can block or delete cookies in your browser settings at any time. Because this website sets none, doing so does not affect how it works.</p>
@@ -1732,7 +1718,7 @@ def write_sw():
     import hashlib
     pages = ["/", "/services/", "/divisions/", "/group/", "/contact/"]
     files = pages + [f"/assets/css/site.min.css?v={CSS_V}", f"/assets/js/site.js?v={JS_V}", f"/assets/js/gx.js?v={GX_JS_V}",
-                     "/assets/fonts/archivo-var.woff2", "/assets/brand-lion.png"]
+                     "/assets/fonts/inter-var.woff2", "/assets/brand-lion.png"]
     h = hashlib.sha256("".join(files).encode())
     for p in pages:
         h.update(open(os.path.join(ROOT, p.strip("/"), "index.html"), "rb").read())
