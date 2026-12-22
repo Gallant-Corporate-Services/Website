@@ -533,6 +533,225 @@ GX_NAV = [("/services/", "Services", "services"), ("/divisions/", "Divisions", "
 LION = pic("/assets/brand-lion.png", "Gallant lion logo", w=28, lazy=False)
 
 
+def header(active):
+    links = "".join(
+        f'<li><a class="nav__link" href="{h}"{" aria-current=\"page\"" if a == active else ""}>{n}</a></li>' for h, n, a in NAV)
+    links += f'<li class="nav__mobile-only"><a class="nav__link" href="/contact/"{" aria-current=\"page\"" if active == "contact" else ""}>Contact</a></li>'
+    return f'''<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="container site-header__inner">
+    <a class="brand" href="/">
+      {pic("/assets/brand-lion.png", "Gallant lion mark", w=34, lazy=False).replace("<img ", "<img aria-hidden=" + chr(34) + "true" + chr(34) + " ")}
+      <span class="brand__text"><span class="brand__name">Gallant</span><span class="brand__sub">Corporate Services</span></span>
+    </a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Open menu"><span></span></button>
+    <nav class="nav" id="site-nav" aria-label="Main">
+      <ul class="nav__list" role="list">{links}</ul>
+      <div class="nav__actions">
+        <a class="header-phone" href="tel:{PHONE_KE_TEL}" aria-label="Call {PHONE_KE}">{icon("phone")}</a>
+        <a class="btn btn--primary btn--sm" href="/contact/">Request a proposal</a>
+      </div>
+      <p class="nav__contact"><a href="tel:{PHONE_KE_TEL}">{PHONE_KE}</a><a href="mailto:{EMAIL}">{EMAIL}</a></p>
+    </nav>
+  </div>
+</header>
+'''
+
+
+def footer():
+    short = ["Event production", "Conferences &amp; MICE", "Brand activations", "Logistics", "Branding &amp; signage", "Sustainable events"]
+    svc_links = "".join(f'<li><a href="/services/#{SERVICES[i][0]}">{n}</a></li>' for i, n in enumerate(short))
+    offices = "".join(f'<address>{o[0]}<span>{o[2]}</span></address>' for o in OFFICES)
+    socials = "".join(f'<li><a href="{u}" rel="noopener me" target="_blank" aria-label="{l} (opens in a new tab)">{icon(i)}</a></li>' for u, i, l in SOCIALS)
+    return f'''<footer class="site-footer">
+  <div class="container">
+    <div class="footer-cta">
+      <div>
+        <p class="eyebrow">Start a project</p>
+        <h2 class="h2 mt-m">Ready when the date is set</h2>
+      </div>
+      <div class="footer-cta__side">
+        <p>Tell us the objective and the date. We will come back with a scope, a budget and a plan, usually within two working days.</p>
+        <div class="btn-row">
+          <a class="btn btn--light" href="/contact/">Request a proposal {ARROW}</a>
+          <a class="btn btn--ghost-light" href="tel:{PHONE_KE_TEL}">{icon("phone")} Call&nbsp;us</a>
+        </div>
+      </div>
+    </div>
+    <div class="footer-main">
+      <div>
+        <a class="brand" href="/">
+          {pic("/assets/brand-lion-white.png", "Gallant lion mark", w=34).replace("<img ", "<img aria-hidden=" + chr(34) + "true" + chr(34) + " ")}
+          <span class="brand__text"><span class="brand__name">Gallant</span><span class="brand__sub">Corporate Services</span></span>
+        </a>
+        <p class="footer-tagline">A production house, built for events. A single accountable partner, from first concept to final report.</p>
+        <ul class="socials" role="list">{socials}</ul>
+      </div>
+      <div class="footer-cols">
+        <div>
+          <h2>Company</h2>
+          <ul role="list">
+            <li><a href="/group/">The Group</a></li>
+            <li><a href="/divisions/">Divisions</a></li>
+            <li><a href="/services/#process">How we work</a></li>
+            <li><a href="/brand/">Brand guidelines</a></li>
+            <li><a href="/contact/">Contact</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>Services</h2>
+          <ul role="list">{svc_links}<li><a href="/services/">All services</a></li></ul>
+        </div>
+        <div>
+          <h2>Offices</h2>
+          {offices}
+        </div>
+        <div>
+          <h2>Talk to us</h2>
+          <ul role="list">
+            <li><a href="mailto:{EMAIL}">{EMAIL}</a></li>
+            <li><a href="tel:{PHONE_KE_TEL}">{PHONE_KE}</a> <span class="muted">Kenya</span></li>
+            <li><a href="tel:{PHONE_SS_TEL}">{PHONE_SS}</a> <span class="muted">South Sudan</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="footer-divs">
+      <a href="/group/"><i style="background:var(--paper)"></i><span>Gallant Corporate Services<small>Event production &amp; management</small></span></a>
+      <a href="/divisions/#gbi"><i style="background:var(--accent)"></i><span>Gallant Branding International<small>In-house manufacturing</small></span></a>
+      <a href="/divisions/#gla"><i style="background:var(--loop-on-ink)"></i><span>Gallant Loop Africa<small>Circular economy</small></span></a>
+    </div>
+    <div class="footer-bottom">
+      <p>© <span data-year>2026</span> Gallant Corporate Services Ltd. All rights reserved.</p>
+      <nav aria-label="Legal">
+        <ul role="list">
+          <li><a href="/privacy/">Privacy policy</a></li>
+          <li><a href="/terms/">Terms of use</a></li>
+          <li><a href="/cookies/">Cookie policy</a></li>
+          <li><a href="/sitemap.xml">Sitemap</a></li>
+          <li><a class="to-top" href="#top">Back to top {icon("up")}</a></li>
+        </ul>
+      </nav>
+    </div>
+  </div>
+  <div class="footer-word" aria-hidden="true" data-word="gallant"></div>
+</footer>
+<nav class="dock" aria-label="Quick actions">
+  <a href="tel:{PHONE_KE_TEL}">{icon("phone")} Call</a>
+  <a href="/contact/">Request a proposal {ARROW}</a>
+</nav>
+<script src="/assets/js/site.js?v={JS_V}" defer></script>
+</body>
+</html>
+'''
+
+
+def write(path, html):
+    out = os.path.join(ROOT, path.strip("/"), "index.html") if path != "/404.html" else os.path.join(ROOT, "404.html")
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    html = html.replace("<body>", '<body id="top">', 1)
+    with open(out, "w", encoding="utf-8") as f:
+        f.write(html)
+    print("wrote", os.path.relpath(out, ROOT))
+
+
+def page(path, title, desc, active, main, crumbs=None, page_type="WebPage", extra_ld=None, robots=None):
+    ld = ld_graph(path, title, desc, crumbs, page_type, extra_ld)
+    kw = {"robots": robots} if robots else {}
+    write(path, head(path, title, desc, ld, **kw) + header(active) + '<main id="main" tabindex="-1">\n' + main + "\n</main>\n" + footer(path))
+
+
+# --------------------------------------------------------------------------- shared blocks
+def mark(word):
+    return (f'<span class="mark">{word}<svg viewBox="0 0 300 20" preserveAspectRatio="none" aria-hidden="true">'
+            '<path d="M4 13 C 70 4, 150 4, 296 10"/></svg></span>')
+
+
+def entity_cards():
+    return f'''<div class="grid grid-3">
+  <article class="card card--link card--edge-ink">
+    <span class="card__index">01 · Parent company</span>
+    <span class="card__logo" aria-hidden="true">{pic("/assets/brand-lion.png", "Gallant Corporate Services lion mark", h=52)}</span>
+    <h3 class="h3"><a class="card__link" href="/group/">Gallant Corporate Services</a></h3>
+    <p class="card__kicker card__kicker--ink">Event production &amp; management</p>
+    <p class="body">The production entity, coordinating planning, logistics and financial reporting from concept to closeout.</p>
+    <span class="card__foot"><span>Meet the team {ARROW}</span></span>
+  </article>
+  <article class="card card--link card--edge-accent">
+    <span class="card__index">02 · Division</span>
+    <span class="card__logo" aria-hidden="true">{pic("/assets/gbi-lockup.png", "Gallant Branding International logo", h=48, style="height:48px")}</span>
+    <h3 class="h3"><a class="card__link" href="/divisions/#gbi">Gallant Branding International</a></h3>
+    <p class="card__kicker">In-house manufacturing</p>
+    <p class="body">Industrial apparel, large-format signage and corporate branding, produced in-house, on time and on budget.</p>
+    <span class="card__foot"><span>See the division {ARROW}</span></span>
+  </article>
+  <article class="card card--link card--edge-loop">
+    <span class="card__index">03 · Division</span>
+    <span class="card__logo" aria-hidden="true">{pic("/assets/gla-logo-clean.png", "Gallant Loop Africa logo", h=52)}</span>
+    <h3 class="h3"><a class="card__link" href="/divisions/#gla">Gallant Loop Africa</a></h3>
+    <p class="card__kicker card__kicker--loop">Circular economy</p>
+    <p class="body">Post-use event materials, upcycled into new delegate kits and corporate products, with reportable ESG outcomes.</p>
+    <span class="card__foot"><span>Meet Loop Africa {ARROW}</span></span>
+  </article>
+</div>'''
+
+
+def process_block(ink=False):
+    items = "".join(
+        f'<li><span class="process__dot"></span><span class="process__num">Step {i + 1}</span><h3 class="h4">{amp(t)}</h3><p>{amp(d)}</p></li>'
+        for i, (t, d) in enumerate(PROCESS))
+    return f'<ol class="process" role="list">{items}</ol>'
+
+
+def logo_wall():
+    lis = "".join(f'<li>{pic("/assets/logos/" + f, n, box=(160, 44))}</li>' for f, n, u, w, h in CLIENTS)
+    return f'<ul class="gx-clients" role="list">{lis}</ul>'
+
+
+def faq_block(items):
+    return '<div class="faq">' + "".join(
+        f'<details{" open" if i == 0 else ""}><summary>{q}</summary><p>{a}</p></details>' for i, (q, a) in enumerate(items)) + '</div>'
+
+
+def faq_ld(items):
+    return {"@type": "FAQPage", "@id": SITE + "/#faq", "mainEntity": [
+        {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in items]}
+
+
+def tag(kind, label=None, soft=False):
+    label = label or {"gcs": "Corporate Services", "gbi": "Branding International", "gla": "Loop Africa"}[kind]
+    cls = "tag tag--soft" if soft else f"tag tag--{kind}"
+    return f'<span class="{cls}">{label}</span>'
+
+
+# ---------------------------------------------------------------- gx redesign parts
+import json as _json
+GX_JS_V = _ver("assets/js/gx.js")
+SVC_NAV = {
+    "svc-1": "Concept, run of show, stage and crew",
+    "svc-2": "Delegates, protocol, speakers and exhibitions",
+    "svc-3": "Launches, roadshows and experiential builds",
+    "svc-4": "Fleet, venues and ground operations",
+    "svc-5": "Made in-house on our own production floor",
+    "svc-6": "Upcycled kits and ESG results you can report",
+    "svc-7": "Sourcing, contracts and on-site suppliers",
+    "svc-8": "Budgets, reconciliation and audit-ready closeout",
+}
+SVC_SHORT = {
+    "svc-1": "We plan the concept, run of show, stage and crew",
+    "svc-2": "We handle delegates, protocol, speakers and exhibitors",
+    "svc-3": "We build launches, roadshows and brand experiences",
+    "svc-4": "We move people and kit, and run the venue on the day",
+    "svc-5": "We make apparel, signage and merchandise in-house",
+    "svc-6": "We recover event materials and report the ESG results",
+    "svc-7": "We source, contract and manage every supplier",
+    "svc-8": "We track the budget and hand over audit-ready reports",
+}
+GX_NAV = [("/services/", "Services", "services"), ("/divisions/", "Divisions", "divisions"), ("/group/", "About", "group"), ("/contact/", "Contact", "contact")]
+LION = pic("/assets/brand-lion.png", "Gallant lion logo", w=28, lazy=False)
+
+
 def _dd_col(title, ids):
     items = "".join(
         f'<li><a href="/services/#{s[0]}"><span>{s[1]}</span><small>{SVC_NAV[s[0]]}</small></a></li>'
@@ -543,17 +762,7 @@ def _dd_col(title, ids):
 def header(active):
     def cur(a):
         return ' aria-current="page"' if a == active else ""
-    dd = f'''<div class="gx-dd__panel">
-          {_dd_col("Run the event", ["svc-1", "svc-2", "svc-3", "svc-4"])}
-          {_dd_col("Make, manage, report", ["svc-5", "svc-6", "svc-7", "svc-8"])}
-          <a class="gx-dd__all" href="/services/">All services and how we work {ARROW}</a>
-        </div>'''
-    links = ""
-    for h, n, a in GX_NAV:
-        if a == "services":
-            links += f'<li class="gx-dd"><a class="gx-nav__link" href="{h}"{cur(a)} aria-haspopup="true">{n}<svg class="gx-dd__chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></a>{dd}</li>'
-        else:
-            links += f'<li><a class="gx-nav__link" href="{h}"{cur(a)}>{n}</a></li>'
+    links = "".join(f'<li><a class="gx-nav__link" href="{h}"{cur(a)}>{n}</a></li>' for h, n, a in GX_NAV)
     mob = "".join(f'<li><a href="{h}"{cur(a)}>{n}</a></li>' for h, n, a in [("/", "Home", "home")] + GX_NAV)
     return f'''<body>
 <a class="skip-link" href="#main">Skip to content</a>
