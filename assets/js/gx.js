@@ -175,7 +175,7 @@
       { k: 'planning', ms: 4100, html: 'planning<span class="gx-box"><span class="gx-box__fill"><span>planning</span></span><span class="gx-box__line"><i></i><i></i><i></i><i></i></span></span>' +
         '<span class="gx-bar"><span>' + ico('M3 5h14v12H3zM3 9h14M7 3v4M13 3v4') + '</span><span>' + ico('M10 17.5s5.5-4.6 5.5-9a5.5 5.5 0 0 0-11 0c0 4.4 5.5 9 5.5 9zM10 10.500v-3.5') + '</span><span>' + ico('M4 5h12M4 10h12M4 15h7') + 'Programme</span><span>' + ico('M7 9a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM2.5 16c0-2.5 2-4 4.5-4s4.5 1.5 4.5 4M13 4.200a2.5 2.5 0 0 1 0 4.600M14.5 12.300c1.8.5 3 1.8 3 3.7') + '</span></span>' + cur('Planner') },
       { k: 'delivery', ms: 3200, html: '<span class="gx-type">delivery</span><span class="gx-bar"><span><em>06:00</em>Build' + tick(1.5) + '</span><span><em>08:00</em>Doors' + tick(1.9) + '</span><span class="gx-bar__x"><em>09:00</em>Opening' + tick(2.3) + '</span></span>' + cur('On site') },
-      { k: 'branding', ms: 2500, html: 'branding<svg class="gx-loop" viewBox="0 0 400 130" preserveAspectRatio="none"><path pathLength="1" d="M386 52C372 12 268 3 186 6 88 9 8 28 8 68c0 42 100 56 196 55 104-1 190-22 189-62C392 26 300 8 214 12"/></svg>' },
+      { k: 'branding', ms: 3400, html: 'branding<svg class="gx-loop" viewBox="0 0 400 130" preserveAspectRatio="none"><path pathLength="1" d="M306 13C226 2 122 3 62 12 17 19 4 38 5 66c1 36 20 49 76 55 76 7 178 7 246-2 52-7 69-24 68-56-1-31-19-46-73-53C262 3 186 4 124 13"/></svg>' },
       { k: 'teamwork', ms: 3000, html: 'teamwork' + cur('Nairobi', '--k:#5b4ff0;--x:-4%;--y:92%;--w:.35s;--fx:-40px') + cur('Production floor', '--k:#1a7a4c;--x:32%;--y:116%;--w:.55s;--fx:0px') + cur('Juba', '--k:#b5480f;--x:88%;--y:88%;--w:.75s;--fx:40px') }
     ];
     slot.textContent = '';
@@ -248,7 +248,7 @@
   }
 
   /* ------------------------------------------------------------ marked phrases light up once, when read */
-  var marks = document.querySelectorAll('.gx-m, .st, .bt');
+  var marks = document.querySelectorAll('.gx-m, .st, .bt, .ab__stage');
   if ('IntersectionObserver' in window) {
     var lit = new IntersectionObserver(function (es) {
       es.forEach(function (e) { if (e.isIntersecting) { lit.unobserve(e.target); e.target.classList.add('is-lit'); } });
