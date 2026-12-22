@@ -15,7 +15,7 @@ from datetime import date
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = "https://gallant-group.com"
-UPDATED = "2026-12-20"
+UPDATED = "2026-12-22"
 _ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
@@ -36,6 +36,18 @@ PHONE_SS_TEL = "+211920152154"
 # Form endpoint. FormSubmit forwards submissions to the inbox; the first one
 # sends an activation email to that inbox that must be clicked once.
 FORM_ENDPOINT = "https://formsubmit.co/ajax/" + EMAIL
+
+def _minify():
+    """site.css is the file to edit; the pages load this smaller copy of it."""
+    import re
+    with open(os.path.join(ROOT, "assets/css/site.css"), encoding="utf-8") as f:
+        c = re.sub(r"/\*.*?\*/", "", f.read(), flags=re.S)
+    c = re.sub(r"\s*([{};,])\s*", r"\1", re.sub(r"\s+", " ", c)).replace(";}", "}").strip()
+    with open(os.path.join(ROOT, "assets/css/site.min.css"), "w", encoding="utf-8") as f:
+        f.write(c)
+
+
+_minify()
 
 # --------------------------------------------------------------------------- icons
 def icon(name):
@@ -102,23 +114,18 @@ def pic(src, alt, w=None, h=None, box=None, lazy=True, style=""):
         dw, dh = h * nw / nh, h
     dw, dh = round(dw), round(dh)
 
-    def variant(width, is_2x=False):
-        # The original is used as-is when it is already about this size
-        # (for the 2x file, anything up to 25% larger than needed).
-        if width >= nw * 0.9 or (is_2x and nw <= width * 1.25):
-            return src, nw
-        rel = f"/assets/img/{stem}-{width}w{ext}"
+    def variant(width):
+        width = min(width, nw)
+        rel = f"/assets/img/{stem}-{width}w.webp"
         out = os.path.join(ROOT, rel.lstrip("/"))
         if not os.path.exists(out):
             from PIL import Image
             os.makedirs(os.path.dirname(out), exist_ok=True)
-            im = Image.open(path)
-            im = im.convert("RGBA").resize((width, round(width * nh / nw)), Image.LANCZOS)
-            im.quantize(colors=256, method=Image.Quantize.FASTOCTREE).save(out, optimize=True)
-        return rel, width
+            im = Image.open(path).convert("RGBA").resize((width, round(width * nh / nw)), Image.LANCZOS)
+            im.save(out, quality=84, method=6)
+        return rel
 
-    one, one_w = variant(dw)
-    two, two_w = variant(dw * 2, is_2x=True)
+    one, two = variant(dw), variant(dw * 2)
     srcset = f' srcset="{one} 1x, {two} 2x"' if two != one else ""
     st = f' style="{style}"' if style else ""
     return (f'<img src="{one}"{srcset} alt="{alt}" width="{dw}" height="{dh}"'
@@ -300,7 +307,7 @@ def head(path, title, desc, ld, robots="index, follow, max-image-preview:large, 
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
 <link rel="preload" href="/assets/fonts/archivo-var.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/css/site.css?v={CSS_V}">
+<link rel="stylesheet" href="/assets/css/site.min.css?v={CSS_V}">
 <script>{INLINE_JS}</script>
 <script type="application/ld+json">{ld}</script>
 </head>
@@ -523,7 +530,7 @@ SVC_SHORT = {
     "svc-8": "We track the budget and hand over audit-ready reports",
 }
 GX_NAV = [("/services/", "Services", "services"), ("/divisions/", "Divisions", "divisions"), ("/group/", "About", "group"), ("/contact/", "Contact", "contact")]
-LION = '<img src="/assets/brand-lion.png" alt="" width="30" height="30" aria-hidden="true">'
+LION = pic("/assets/brand-lion.png", "Gallant lion logo", w=28, lazy=False)
 
 
 def _dd_col(title, ids):
@@ -549,7 +556,6 @@ def header(active):
             links += f'<li><a class="gx-nav__link" href="{h}"{cur(a)}>{n}</a></li>'
     mob = "".join(f'<li><a href="{h}"{cur(a)}>{n}</a></li>' for h, n, a in [("/", "Home", "home")] + GX_NAV)
     return f'''<body>
-<div class="gx-vinyl" data-cloth="#f9f8f5" data-cloth-global aria-hidden="true"></div>
 <a class="skip-link" href="#main">Skip to content</a>
 <header class="gx-head">
   <div class="gx-head__bar">
@@ -558,28 +564,21 @@ def header(active):
     <div class="gx-head__end">
       <a class="gx-head__tel" href="tel:{PHONE_KE_TEL}" aria-label="Call Gallant on {PHONE_KE}">{icon("phone")}</a>
       <a class="gx-head__go" href="/contact/">Get a proposal</a>
+      <button class="gx-dots" type="button" data-menu-toggle aria-expanded="false" aria-controls="gx-menu"><span class="visually-hidden" data-menu-label>Menu</span><span class="gx-dots__i" aria-hidden="true"><i></i><i></i><i></i></span></button>
+      <a class="gx-nojs" href="#site-links">Menu</a>
     </div>
   </div>
 </header>
-<div class="gx-pair">
-  <a class="gx-pair__btn gx-pair__icon" href="tel:{PHONE_KE_TEL}" aria-label="Call Gallant on {PHONE_KE}">{icon("phone")}</a>
-  <button class="gx-pair__btn gx-pair__menu" type="button" data-menu-toggle aria-expanded="false" aria-controls="gx-menu"><span data-menu-label>Menu</span></button>
-  <a class="gx-pair__btn gx-pair__menu gx-pair__nojs" href="#site-links">Menu</a>
-</div>
 <div class="gx-menu" id="gx-menu">
   <div class="gx-menu__panel">
     <nav aria-label="Mobile"><ul role="list">{mob}</ul></nav>
     <div class="gx-menu__foot">
       <a class="gx-pill gx-pill--accent" href="/contact/">Get a proposal</a>
-      <p><a href="tel:{PHONE_KE_TEL}">{PHONE_KE}</a><a href="mailto:{EMAIL}">Email us</a></p>
+      <p><a href="tel:{PHONE_KE_TEL}">{icon("phone")}{PHONE_KE}</a><a href="mailto:{EMAIL}">{icon("mail")}Email us</a></p>
     </div>
   </div>
 </div>
 '''
-
-
-def grommets():
-    return '<span class="gx-hem" aria-hidden="true"></span>' + "".join(f'<i class="gx-grommet gx-grommet--{p}" aria-hidden="true"></i>' for p in ["tl", "tm", "tr", "bl", "bm", "br"])
 
 
 def _wave(x0, x1, y, amp, period, seed):
@@ -667,20 +666,19 @@ CTA_DEFAULT = ("Planning something? Let&rsquo;s talk", "Send the date and a roug
 def _note(path):
     h, ptxt, go = CTA.get(path, CTA_DEFAULT)
     href = f"mailto:{EMAIL}" if path == "/contact/" else "/contact/"
-    return (f'<div data-unfurl><section class="gx-cta">\n'
-            f'    {grommets()}\n'
+    return (f'<section class="gx-cta" data-rise>\n'
             f'    <h2 class="gx-cta__h">{h}</h2>\n'
             f'    <p class="gx-cta__p">{ptxt}</p>\n'
             f'    <a class="gx-cta__go" href="{href}">{go}</a>\n'
             f'    <a class="gx-cta__tel" href="tel:{PHONE_KE_TEL}">or call {PHONE_KE}</a>\n'
-            f'  </section></div>')
+            f'  </section>')
 
 
 def footer(path=""):
     return f'''<footer class="site-footer gx-foot">
   {_note(path)}
   {_pond()}
-  <nav class="gx-foot__row" aria-label="Footer">
+  <nav class="gx-foot__row" id="site-links" aria-label="Footer">
     <ul class="gx-foot__big" role="list">
       <li><a href="/services/">Services</a></li>
       <li><a href="/group/">About</a></li>
@@ -692,6 +690,7 @@ def footer(path=""):
       <li><a href="/terms/">Terms</a></li>
       <li><a href="/cookies/">Cookies</a></li>
     </ul>
+    <ul class="gx-foot__small" role="list">{"".join(f'<li><a href="{u}" rel="noopener me" target="_blank">{l.replace("Gallant on ", "")}<span class="visually-hidden"> (opens in a new tab)</span></a></li>' for u, i, l in SOCIALS)}</ul>
   </nav>
   <p class="gx-foot__legal">&copy; <span data-year>2026</span> Gallant Corporate Services Ltd &middot; 519 Embassy House, Nairobi</p>
 </footer>
@@ -720,6 +719,18 @@ def svc_media(i):
     return f"/assets/img/svc/svc-{i}.svg", False
 
 
+SVC_ALT = ['Speaker on a round stage in front of a full conference hall', 'Conference hall set with round tables and presentation screens', 'Confetti falling over a crowd at a live event', 'Truck driving on an open road', 'Plain white T-shirt ready for branding', 'Blue, red and green recycling bins', 'Two people shaking hands', 'Laptop showing a reporting dashboard']
+SVC_DIM = [(720, 760), (720, 760), (720, 760), (720, 760), (720, 760), (720, 760), (720, 760), (720, 760)]
+
+
+def photo(n, sizes, lazy=True):
+    """Stock stand-in number n (1 to 8). See assets/img/svc/CREDITS.md."""
+    w, h = SVC_DIM[n - 1]
+    p = f"/assets/img/svc/photo-{n}"
+    return (f'<img src="{p}-360.webp" srcset="{p}-360.webp 360w, {p}.webp 720w" sizes="{sizes}" alt="{SVC_ALT[n - 1]}" '
+            f'width="{w}" height="{h}"{" loading=" + chr(34) + "lazy" + chr(34) if lazy else ""} decoding="async">')
+
+
 def deck(uid="deck"):
     from urllib.parse import quote
     cards, idx = "", ""
@@ -729,14 +740,14 @@ def deck(uid="deck"):
         q = quote(name.replace("&amp;", "&"))
         art, is_photo = svc_media(i + 1)
         vid = SVC_VIDEO.get(sid)
-        media = f'<img src="{art}" alt="" width="720" height="760" loading="{"eager" if i < 2 else "lazy"}" decoding="async">'
+        media = f'<img src="/assets/img/svc/photo-{i + 1}-360.webp" srcset="/assets/img/svc/photo-{i + 1}-360.webp 360w, {art} 720w" sizes="324px" alt="{SVC_ALT[i]}" width="{SVC_DIM[i][0]}" height="{SVC_DIM[i][1]}" loading="lazy" decoding="async">'
         if vid:
             media += f'<video muted loop playsinline preload="none" poster="{art}" data-src="{vid}" aria-hidden="true"></video>'
         cards += f'''<li class="gx-card{" gx-card--photo" if is_photo else ""}" data-name="{n} {name}">
   <div class="gx-card__in">
     <button class="gx-card__face gx-card__front" type="button" data-flip aria-pressed="false" aria-label="{name}: see what's included">
       <span class="gx-card__media">{media}</span>
-      <span class="gx-card__cover" aria-hidden="true"><img src="/assets/brand-lion.png" alt="" width="80" height="87" loading="lazy" decoding="async"></span>
+      <span class="gx-card__cover" aria-hidden="true"></span>
       <span class="gx-card__txt">
         <span class="gx-card__name">{name}</span>
         <span class="gx-card__desc">{SVC_SHORT[sid]}.</span>
@@ -782,7 +793,7 @@ def company_cards():
     ]
     rows = "".join(f'<li><time>{t}</time><div><p class="gx-run__what">{w}</p><p class="gx-run__how">{s}</p></div>{tag(k)}</li>' for t, w, s, k in day)
     firms = "".join(
-        f'<article class="gx-firm"><span class="gx-firm__logo">{pic(logo, "", h=40)}</span><div><h3 class="gx-firm__name">{name}</h3>'
+        f'<article class="gx-firm"><span class="gx-firm__logo">{pic(logo, name + " logo", h=40)}</span><div><h3 class="gx-firm__name">{name}</h3>'
         f'<p class="gx-firm__desc">{desc}</p><a class="text-link" href="{href}">{cta}</a></div></article>'
         for k, logo, name, desc, href, cta in cos)
     return f'''<div class="gx-day">
@@ -808,20 +819,22 @@ def build_home():
         ("ESG results you can report", "Gallant Loop Africa recovers banners, lanyards and fabric after the event and remakes them, with outcomes you can put in a report."),
     ]
     feats = "".join(f'<li><div><h3 class="h4">{t}</h3><p>{d}</p></div></li>' for i, (t, d) in enumerate(reasons))
-    hero_img = next((f"/assets/img/hero{e}" for e in (".jpg", ".webp") if os.path.exists(os.path.join(ROOT, f"assets/img/hero{e}"))), "")
-    hero_attr = f' data-cloth-img="{hero_img}" data-cloth-img-sm="/assets/img/hero-sm.webp"' if hero_img else ""
-    main = f'''<section class="gx-hero{" gx-hero--img" if hero_img else ""}" aria-labelledby="hero-title">
-  <div class="gx-cloth gx-hero__banner" data-cloth="#f9f8f5"{hero_attr}>
-    {grommets()}
-    <div class="gx-hero__inner">
-      <h1 class="gx-hero__h" id="hero-title">The events institutions <br class="gx-br">are judged by</h1>
+    main = f'''<section class="gx-hero" aria-labelledby="hero-title">
+  <picture class="gx-hero__photo">
+    <source media="(max-width: 700px)" srcset="/assets/img/hero-tall.webp">
+    <img src="/assets/img/hero-1280.webp" srcset="/assets/img/hero-1280.webp 1280w, /assets/img/hero-2000.webp 2000w" sizes="100vw" alt="Ballroom set with round tables and gold chairs under chandeliers" width="2000" height="1292" fetchpriority="high">
+  </picture>
+  <div class="gx-hero__inner">
+    <h1 class="gx-hero__h" id="hero-title">The events institutions are judged by</h1>
+    <div class="gx-hero__side">
       <p class="gx-hero__lead">Planning, branding and on-site delivery under one contract, in Nairobi and Juba.</p>
       <a class="gx-hero__go" href="/contact/">Get a proposal</a>
     </div>
   </div>
+  <a class="gx-scroll" href="#clients" aria-label="Scroll down"><span class="gx-scroll__mouse" aria-hidden="true"><i></i></span></a>
 </section>
 
-<section class="logos" aria-labelledby="clients-title">
+<section class="logos" id="clients" aria-labelledby="clients-title">
   <div class="container">
     <h2 class="logos__label" id="clients-title">Some of the institutions we have worked with</h2>
     {logo_wall()}
@@ -929,7 +942,11 @@ def build_group():
     </div>
   </div>
 </section>
-<div class="container"><hr class="rule"></div>
+<div class="container"><div class="gx-strip">
+  <figure>{photo(2, "(max-width: 700px) 46vw, 400px", False)}</figure>
+  <figure>{photo(1, "(max-width: 700px) 92vw, 400px", False)}</figure>
+  <figure>{photo(3, "(max-width: 700px) 46vw, 400px", False)}</figure>
+</div></div>
 
 <section class="section" aria-labelledby="org-title">
   <div class="container">
@@ -1024,14 +1041,12 @@ def build_services():
         lis = "".join(f"<li>{b}</li>" for b in bullets)
         from urllib.parse import quote
         arts += f'''<article class="svc{" svc--loop" if by == "gla" else ""}" id="{sid}" aria-labelledby="{sid}-t">
-  <div class="svc__head"><h3 class="h2" id="{sid}-t" style="font-size:clamp(28px,3.2vw,44px)">{name}</h3></div>
-  <div>
-    <p class="body" style="font-size:18px">{desc}</p>
-    <p class="svc__by">{tag(by, "Led by " + BY[by])}</p>
-  </div>
-  <div>
-    <ul class="svc__list" role="list">{lis}</ul>
-    <a class="link-arrow" href="/contact/?service={quote(name.replace("&amp;", "&"))}">Request this service {ARROW}</a>
+  <div class="svc__photo">{photo(i + 1, "(max-width: 900px) 92vw, 460px")}</div>
+  <div class="svc__text">
+    <h3 class="svc__title" id="{sid}-t">{name}</h3>
+    <p class="svc__desc">{desc}</p>
+    <ul class="svc__points" role="list">{lis}</ul>
+    <div class="svc__foot"><a class="gx-pill" href="/contact/?service={quote(name.replace("&amp;", "&"))}">Request this service</a>{tag(by, "Led by " + BY[by])}</div>
   </div>
 </article>'''
     svc_ld = {"@type": "ItemList", "@id": SITE + "/services/#list", "name": "Gallant event services", "itemListElement": [
@@ -1507,7 +1522,7 @@ def write_sw():
     """Offline copy: after one visit the main pages open with no connection."""
     import hashlib
     pages = ["/", "/services/", "/divisions/", "/group/", "/contact/"]
-    files = pages + [f"/assets/css/site.css?v={CSS_V}", f"/assets/js/site.js?v={JS_V}", f"/assets/js/gx.js?v={GX_JS_V}",
+    files = pages + [f"/assets/css/site.min.css?v={CSS_V}", f"/assets/js/site.js?v={JS_V}", f"/assets/js/gx.js?v={GX_JS_V}",
                      "/assets/fonts/archivo-var.woff2", "/assets/brand-lion.png"]
     h = hashlib.sha256("".join(files).encode())
     for p in pages:
