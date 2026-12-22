@@ -1,0 +1,11 @@
+{
+  "name": "gallant-website",
+  "private": true,
+  "description": "Only the contact form's mail sender needs a package. The pages are built with tools/build.py.",
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "nodemailer": "11.0.1"
+  }
+}

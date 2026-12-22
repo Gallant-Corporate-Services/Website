@@ -34,11 +34,16 @@ the next build overwrites them.
 
 ## Enquiry form
 
-The contact form posts to FormSubmit (formsubmit.co), which emails each enquiry to
-sales@gallantbranding.co.ke. **The first enquiry triggers a one-time activation email to that
-inbox: click the link in it, or later enquiries are held.** If the service is unreachable, the
-form falls back to opening the visitor's email app with the enquiry filled in.
-To use another inbox or service, change `EMAIL` / `FORM_ENDPOINT` at the top of `tools/build.py`.
+The contact form posts to `/api/enquiry` (`api/enquiry.js`, a Vercel function), which emails the
+enquiry through Gallant's own mail server. It needs these settings in Vercel, under Project,
+Settings, Environment Variables. Never commit them:
+
+- `SMTP_HOST`: the outgoing mail server
+- `SMTP_USER`: the mailbox that sends, for example sales@gallantbranding.co.ke
+- `SMTP_PASS`: that mailbox's password
+- `SMTP_PORT` (optional, 465) and `MAIL_TO` (optional, the inbox that receives; same as `SMTP_USER`)
+
+Redeploy after changing them. If sending fails, the form says so and offers email and phone instead.
 
 ## Local preview
 
