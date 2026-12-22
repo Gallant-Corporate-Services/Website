@@ -1082,3 +1082,6 @@ button, summary, .btn, .gx-pill, .gx-pair__btn, .gx-hero__go, .gx-cta__go { user
 
 /* keyboard: the page keeps up with the Tab key */
 html:has(:focus-visible) { scroll-behavior: auto; }
+
+/* a flying card never widens the page */
+.gx-deck-sec { overflow-x: clip; }
