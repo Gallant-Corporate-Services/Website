@@ -33,16 +33,15 @@
     window.matchMedia('(min-width: 861px)').addEventListener('change', function (m) { if (m.matches) setOpen(false); });
   }
 
-  /* The closing banner unrolls once, the first time it is seen */
+  /* Sections rise gently into place, once. Only what is still below the screen is ever hidden. */
   doc.classList.add('js-ready');
-  var items = document.querySelectorAll('[data-unfurl]');
   if ('IntersectionObserver' in window && !reduce) {
-    var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add('is-in'); io.unobserve(en.target); } });
-    }, { threshold: 0.2 });
-    items.forEach(function (el) { io.observe(el); });
-  } else {
-    items.forEach(function (el) { el.classList.add('is-in'); });
+    var rise = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { rise.unobserve(e.target); e.target.classList.add('is-up'); } }); }, { rootMargin: '0px 0px -6% 0px' });
+    var groups = '.gx-head2, .section-head, .gx-nums-head, .split > div:first-child, [data-rise], .gx-run, .gx-deck, .cap-table, .svc, .gx-strip figure, .panel, .form-card';
+    var sets = '.gx-firms, .gx-nums, .process, .features, .offices, .org__children, .pillars';
+    var add = function (el, n) { if (el.getBoundingClientRect().top < window.innerHeight) return; el.style.setProperty('--n', n); el.classList.add('rise'); rise.observe(el); };
+    document.querySelectorAll(groups).forEach(function (el) { add(el, 0); });
+    document.querySelectorAll(sets).forEach(function (s) { Array.prototype.forEach.call(s.children, function (el, n) { add(el, Math.min(n, 4)); }); });
   }
 
   /* Services page: highlight the current item in the side index */
@@ -115,24 +114,23 @@
     }, { passive: true });
   }
 
-  /* Stat cards count up once, the first time they are seen. The real figure is always in the page. */
+  /* Stat cards count up once. The real figure never leaves the page: the count is drawn over it. */
   var nums = document.querySelectorAll('[data-count]');
   if (nums.length && 'IntersectionObserver' in window && !reduce) {
-    var show = function (el) { el.textContent = el.getAttribute('data-count'); };
     var countUp = function (el) {
-      var full = el.getAttribute('data-count'), m = full.match(/[\d.,]+/), raw = m[0].replace(/,/g, '');
+      var full = el.textContent, m = full.match(/[\d.,]+/), raw = m[0].replace(/,/g, '');
       var dec = (raw.split('.')[1] || '').length, end = parseFloat(raw), t0 = 0;
       var step = function (t) {
         if (!t0) t0 = t;
-        var p = Math.min(1, (t - t0) / 1400), v = end * (1 - Math.pow(1 - p, 4));
-        el.textContent = p < 1 ? full.replace(m[0], v.toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec })) : full;
-        if (p < 1) requestAnimationFrame(step);
+        var p = Math.min(1, (t - t0) / 1600), v = end * (1 - Math.pow(1 - p, 4));
+        if (p === 1) { el.removeAttribute('data-now'); return; }
+        el.setAttribute('data-now', full.replace(m[0], v.toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec })));
+        requestAnimationFrame(step);
       };
       requestAnimationFrame(step);
     };
     var no = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { no.unobserve(e.target); countUp(e.target); } }); }, { threshold: 0.6 });
-    nums.forEach(function (n) { n.setAttribute('data-count', n.textContent); n.textContent = n.textContent.replace(/[\d.,]+/, '0'); no.observe(n); });
-    window.addEventListener('beforeprint', function () { nums.forEach(function (n) { no.unobserve(n); show(n); }); });
+    nums.forEach(function (n) { n.setAttribute('data-now', n.textContent.replace(/[\d.,]+/, '0')); no.observe(n); });
   }
 
   /* Offline copy, saved after the page has finished loading */

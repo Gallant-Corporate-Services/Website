@@ -1,6 +1,6 @@
 Stand-in stock photos (Unsplash License: free to use, no attribution required). Replace with Gallant's own photos.
 Source: https://images.unsplash.com/photo-<id>
-- hero.jpg: 1519167758481-83f550bb49b3 (banquet ballroom)
+- hero-*.webp: 1519167758481-83f550bb49b3 (banquet ballroom)
 - photo-1.webp Event strategy & production: 1587825140708-dfaf72ae4b04 (arena stage)
 - photo-2.webp MICE & conference: 1511578314322-379afb476865 (conference hall)
 - photo-3.webp Brand activations: 1492684223066-81342ee5ff30 (confetti over crowd)
