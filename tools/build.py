@@ -707,7 +707,7 @@ def process_block():
         # the brief, with the thing that matters selected
         f'<div class="st-doc"><p>Your brief</p><i style="--w:92%"></i><i style="--w:78%"></i><span class="st-pick">What success looks like<em></em><em></em><em></em><em></em></span><i style="--w:86%"></i><i style="--w:54%"></i>{cur("Planner", "#5b4ff0", "left:62%;top:64%")}</div>',
         # the design, circled
-        f'<div class="st-shirt"><img src="/assets/img/svc/photo-5-360.webp" alt="White T-shirt with a space for your logo" width="{SVC_DIM[4][0]}" height="{SVC_DIM[4][1]}" loading="lazy" decoding="async"><svg viewBox="0 0 400 130" preserveAspectRatio="none"><path pathLength="1" d="M386 52C372 12 268 3 186 6 88 9 8 28 8 68c0 42 100 56 196 55 104-1 190-22 189-62C392 26 300 8 214 12"/></svg><span class="st-shirt__t">Your logo</span></div>',
+        f'<div class="st-shirt"><img src="/assets/img/svc/photo-5-360.webp" alt="White T-shirt with a space for your logo" width="{SVC_DIM[4][0]}" height="{SVC_DIM[4][1]}" loading="lazy" decoding="async"><svg viewBox="0 0 400 130" preserveAspectRatio="none"><path pathLength="1" d="M306 13C226 2 122 3 62 12 17 19 4 38 5 66c1 36 20 49 76 55 76 7 178 7 246-2 52-7 69-24 68-56-1-31-19-46-73-53C262 3 186 4 124 13"/></svg><span class="st-shirt__t">Your logo</span></div>',
         # the road between the offices
         f'<div class="st-road"><svg viewBox="0 0 400 350" fill="none"><path class="st-road__base" d="M330 262C250 268 226 214 262 176c40-42 8-92-58-80C146 106 118 84 92 40"/><path class="st-road__go" pathLength="1" d="M330 262C250 268 226 214 262 176c40-42 8-92-58-80C146 106 118 84 92 40"/><circle cx="330" cy="262" r="9"/><circle cx="92" cy="40" r="9"/></svg>{cur("Nairobi", "#1c1b19", "left:80%;top:77%")}{cur("Juba", "#c4531c", "left:26%;top:12%")}</div>',
         # the day itself
@@ -775,7 +775,7 @@ def m(kind, text):
     if kind == "box":
         extra = "<i></i>" * 4
     if kind == "ring":
-        extra = '<svg viewBox="0 0 400 130" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M386 52C372 12 268 3 186 6 88 9 8 28 8 68c0 42 100 56 196 55 104-1 190-22 189-62C392 26 300 8 214 12"/></svg>'
+        extra = '<svg viewBox="0 0 400 130" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M306 13C226 2 122 3 62 12 17 19 4 38 5 66c1 36 20 49 76 55 76 7 178 7 246-2 52-7 69-24 68-56-1-31-19-46-73-53C262 3 186 4 124 13"/></svg>'
     attr = f' data-t="{text}"' if kind == "box" else ""
     return f'<span class="gx-m gx-m--{kind}"{attr}>{text}{extra}</span>'
 
@@ -1150,22 +1150,24 @@ def build_group():
         ("both", "Public and corporate fluency", "Equally at home inside a government convening or a corporate brand activation, with the same disciplined delivery either way."),
         ("road", "Regional delivery capability", "Headquartered in Nairobi, with delivery experience extending into South Sudan and across East Africa."),
     ]
-    main = f'''<section class="page-hero" aria-labelledby="pg-title">
-  <div class="container">
-    <div class="page-hero__grid">
-      <h1 class="h1" id="pg-title">A single accountable partner, from first concept to {m("hl", "final report")}</h1>
-      <div>
-        <p class="lead">Gallant Corporate Services Ltd is a Nairobi-based holding company delivering event production, brand experiences and public-sector convenings across Kenya and East Africa.</p>
-        <a class="link-arrow mt-m" href="/contact/">Talk to the team {ARROW}</a>
-      </div>
-    </div>
+    main = f'''<section class="ab" aria-labelledby="pg-title">
+  <div class="container ab__in">
+    <h1 class="ab__h" id="pg-title">A single accountable partner, <span class="ab__l">from first concept to {m("hl", "final report")}</span></h1>
+    <p class="lead ab__p">Gallant Corporate Services Ltd is a Nairobi-based holding company delivering event production, brand experiences and public-sector convenings across Kenya and East Africa.</p>
+    <p class="ab__go"><a class="gx-pill" href="/contact/">Talk to the team</a></p>
+  </div>
+  <div class="ab__stage" data-fan>
+    <div class="ab__c ab__c--1" style="--n:-2" aria-hidden="true"><div class="ab__card ab__sketch">
+      <svg viewBox="0 0 220 210" fill="none" stroke="#1c1b19" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 150c40 5 128 6 178-1M22 150l-10 24c60 8 142 7 198-1l-10-24M44 148 45 62c30-6 98-7 131-1l1 87M45 62l-1-8c40-8 96-8 133-1l-1 8M62 78c30-4 66-4 97 0M62 78l1 46c30 4 64 4 95 0l1-46"/><path d="M60 40 74 58M160 40l-14 18M110 34v20"/><path stroke="#d62e6a" stroke-width="3.2" d="M78 104c16-14 20 16 34 2s18 12 32-4"/><path d="M30 192c8-7 14 5 22-1s14 5 22-1 14 5 22-1 14 5 22-1 14 5 22-1 14 5 22-1 10 4 18 0" opacity=".55"/></svg>
+      <p>First concept</p></div></div>
+    <figure class="ab__c ab__c--2" style="--n:-1"><div class="ab__card ab__photo">{photo(2, "(max-width: 860px) 34vw, 250px", False)}</div></figure>
+    <figure class="ab__c ab__c--3" style="--n:0"><svg class="ab__strap" viewBox="0 0 300 170" fill="none" aria-hidden="true"><path d="M150 168C96 120 20 92 40 44 58 2 242 2 260 44c20 48-56 76-110 124" stroke="#d62e6a" stroke-width="17"/><path d="M150 168C96 120 20 92 40 44 58 2 242 2 260 44c20 48-56 76-110 124" stroke="#fff" stroke-opacity=".28" stroke-width="1.6" stroke-dasharray="5 5"/></svg>
+      <div class="ab__card ab__badge"><i aria-hidden="true"></i>{photo(1, "(max-width: 860px) 38vw, 270px", False)}<p aria-hidden="true"><b>All access</b><span>Event day</span></p></div></figure>
+    <figure class="ab__c ab__c--4" style="--n:1"><div class="ab__card ab__photo">{photo(5, "(max-width: 860px) 34vw, 250px", False)}</div></figure>
+    <div class="ab__c ab__c--5" style="--n:2" aria-hidden="true"><div class="ab__card ab__report">
+      <p>Final report</p><ul role="list"><li>Budget</li><li>Suppliers</li><li>Attendance</li><li>Recovery</li></ul><img src="/assets/img/post-seal.webp" alt="" width="520" height="520" decoding="async"></div></div>
   </div>
 </section>
-<div class="container"><div class="gx-strip">
-  <figure>{photo(2, "(max-width: 700px) 46vw, 400px", False)}</figure>
-  <figure>{photo(1, "(max-width: 700px) 92vw, 400px", False)}</figure>
-  <figure>{photo(3, "(max-width: 700px) 46vw, 400px", False)}</figure>
-</div></div>
 
 <section class="section cr-sec" aria-labelledby="org-title">
   <div class="container">
