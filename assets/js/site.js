@@ -378,7 +378,7 @@
       };
 
       var ctrl = 'AbortController' in window ? new AbortController() : null;
-      var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 25000);
+      var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 20000);
 
       fetch(endpoint, {
         method: 'POST',
