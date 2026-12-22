@@ -1,6 +1,6 @@
 /* Written by tools/build.py. Network first, saved copy when there is no connection. */
-var CACHE = 'gallant-1bd5e37d8f';
-var FILES = ["/", "/services/", "/divisions/", "/group/", "/contact/", "/assets/css/site.min.css?v=8f1e977d9c", "/assets/js/site.js?v=b18c48d896", "/assets/js/gx.js?v=f9ab5e16f9", "/assets/fonts/inter-var.woff2", "/assets/brand-lion.png"];
+var CACHE = 'gallant-9fe248fd96';
+var FILES = ["/", "/services/", "/divisions/", "/group/", "/contact/", "/assets/css/site.min.css?v=8f1e977d9c", "/assets/js/site.js?v=191b65cf1e", "/assets/js/gx.js?v=f9ab5e16f9", "/assets/fonts/inter-var.woff2", "/assets/brand-lion.png"];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(FILES); }).then(function () { return self.skipWaiting(); }));
 });

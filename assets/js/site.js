@@ -170,7 +170,8 @@
     var aim = function () {
       var start = from.value.trim();
       open.href = 'https://www.google.com/maps/dir/?api=1&destination=' + enc(spot().value) + (start ? '&origin=' + enc(start) : '') + '&travelmode=' + way();
-      map.querySelector('[data-pin]').textContent = spot().closest('.spot').querySelector('b').textContent;
+      var pin = map.querySelector('[data-pin]');
+      if (pin) pin.textContent = spot().closest('.spot').querySelector('b').textContent;
     };
     var show = function () {
       var start = from.value.trim(), flag = { driving: 'd', transit: 'r', walking: 'w' }[way()];
@@ -180,6 +181,8 @@
         frame.title = 'Google map of our offices'; frame.referrerPolicy = 'no-referrer-when-downgrade'; frame.allowFullscreen = true;
         frame.addEventListener('load', function () { frame.classList.add('is-in'); });
         view.appendChild(frame);
+        map.querySelector('.map__ask').remove(); /* our drawn pin must not sit on the real map */
+        if (!start) frame.focus();
       }
       if (frame.src !== url) frame.src = url;
     };
