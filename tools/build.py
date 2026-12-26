@@ -1042,6 +1042,7 @@ def build_home():
     ]
     main = f'''<section class="gx-hero" aria-labelledby="hero-title" data-hero>
   <h1 class="gx-hero__h" id="hero-title"><span class="gx-l"><span class="gx-t" style="--d:3">Great</span> <span class="gx-t" style="--d:1">events</span></span> <span class="gx-l"><span class="gx-t" style="--d:2">are</span> <span class="gx-chip" aria-hidden="true"><img class="is-on" src="/assets/img/chip-planning-216.webp" srcset="/assets/img/chip-planning-216.webp 216w, /assets/img/chip-planning.webp 432w" sizes="(max-width: 860px) 62px, 200px" alt="Bright conference hall set with round tables" width="432" height="240" data-chip="planning"><img src="/assets/img/chip-delivery-216.webp" srcset="/assets/img/chip-delivery-216.webp 216w, /assets/img/chip-delivery.webp 432w" sizes="(max-width: 860px) 62px, 200px" alt="Ballroom laid out for a gala dinner" width="432" height="240" data-chip="delivery" loading="lazy"><img src="/assets/img/chip-branding-216.webp" srcset="/assets/img/chip-branding-216.webp 216w, /assets/img/chip-branding.webp 432w" sizes="(max-width: 860px) 62px, 200px" alt="Plain white T-shirt ready for branding" width="432" height="240" data-chip="branding" loading="lazy"><img src="/assets/img/chip-teamwork-216.webp" srcset="/assets/img/chip-teamwork-216.webp 216w, /assets/img/chip-teamwork.webp 432w" sizes="(max-width: 860px) 62px, 200px" alt="Two people shaking hands" width="432" height="240" data-chip="teamwork" loading="lazy"></span> <span class="gx-t" style="--d:0">built</span> <span class="gx-t" style="--d:3">on</span></span> <span class="gx-l"><span class="gx-t" style="--d:1">great</span> <span class="gx-slot" data-slot><span class="gx-w gx-w--planning is-on">planning</span></span></span></h1>
+  <p class="gx-hero__sub">Event production, conferences and in-house branding for government, banks and NGOs in Kenya and South Sudan.</p>
   <a class="gx-hero__go" href="/contact/">Get a proposal</a>
   <ul class="gx-hero__links" role="list">
     <li><a class="is-now" data-for="planning" href="/services/#svc-1">Planning {ARROW}</a></li>
@@ -1061,7 +1062,7 @@ def build_home():
 <section class="section" aria-labelledby="group-title">
   <div class="container">
     <div class="gx-head2">
-      <h2 class="h2" id="group-title">Three companies, <span style="white-space:nowrap">{m("ring", "one contract")},</span> one team answerable for the day</h2>
+      <h2 class="h2" id="group-title">Three companies, <span style="white-space:nowrap">{m("ring", "one contract")}<span class="gx-tight">,</span></span> one team answerable for the day</h2>
       <p class="lead">Most agencies stitch an event together from outside suppliers, and every handover adds cost and risk. Gallant keeps planning, manufacturing and material recovery in-house, so quality, timelines and accountability stay with one team.</p>
     </div>
     {company_cards()}

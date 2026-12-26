@@ -1992,3 +1992,14 @@ h1 .gx-m--ring:first-child, h2 .gx-m--ring:first-child { margin-left: 0; }
   .caps .cap--gbi { --k: #b81f53; }
 }
 @media (max-width: 860px) { .caps .cap.is-help i { background: none; box-shadow: inset 0 0 0 2.5px #1c1b19; } }
+
+/* ===================================================================== HERO: say what Gallant does, and one clear next step on every screen */
+.gx-hero__h { font-size: clamp(42px, min(8vw, 13.5vh), 140px); }
+.gx-hero__sub { order: 2; max-width: 34em; margin: 26px auto 0; font-size: clamp(16px, 1.35vw, 20px); line-height: 1.5; color: #6b6760; text-wrap: balance; }
+.gx-hero__go { display: inline-flex; order: 3; margin-top: 30px; }
+.gx-tight { margin-left: -.14em; }
+@media (max-width: 860px) {
+  .gx-hero__h { font-size: clamp(32px, 11vw, 76px); }
+  .gx-hero__sub { margin-top: 20px; font-size: 16px; }
+  .gx-hero__go { margin-top: 28px; }
+}
